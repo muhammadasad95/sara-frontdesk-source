@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+build/*
+!build/og.html
+*.log
+.dev.vars
+.env

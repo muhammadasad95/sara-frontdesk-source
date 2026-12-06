@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sara dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2233'/%3E%3Cpath d='M18 20h28a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H32l-10 8v-8h-4a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0F2233; --ink-soft: #4A5B6B; --page: #EDF1F4; --card: #FFFFFF; --line: #D5DDE4;
+    --accent: #0B7A75; --tint: #DDF1EE; --warn: #B4531A; --warn-tint: #FBEADF; --muted: #F7F9FB;
+    --good: #1E7A3C; --bad: #B42318;
+    --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Segoe UI", sans-serif;
+  }
+  body[data-persona="school"] { --accent: #1F4BB8; --tint: #E1E9FB; }
+  body[data-persona="realestate"] { --accent: #9A4A12; --tint: #F6E7DA; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--body); font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--page); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.015em; margin: 0; line-height: 1.2; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  /* Login */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .login form { width: min(420px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .login h1 { font-size: 1.9rem; }
+  .login p { color: var(--ink-soft); margin: 8px 0 18px; }
+  label.f, .f { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  input.t, select.t, textarea.t { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  input.t[aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+  textarea.t { resize: vertical; line-height: 1.5; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600; background: var(--accent); color: #fff; min-height: 42px; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn.small { padding: 6px 12px; min-height: 34px; font-size: 0.88rem; }
+  .btn.danger { background: var(--bad); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn.add { background: none; color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); border-style: dashed; }
+  .err { color: var(--bad); font-size: 0.9rem; min-height: 1.2em; }
+  .ok { color: var(--good); font-weight: 600; }
+
+  /* Top bar */
+  header.bar { background: var(--ink); color: #fff; }
+  header.bar .wrap { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+  .brand { font-family: var(--display); font-weight: 700; font-size: 1.5rem; }
+  .biz { font-weight: 600; margin-right: auto; color: #C9D5DF; }
+  header.bar select { background: #1B3347; color: #fff; border: 1px solid #2E4A60; border-radius: 10px; padding: 7px 10px; }
+  header.bar .btn.ghost { color: #fff; box-shadow: inset 0 0 0 1px #2E4A60; }
+  .demo-note { background: var(--tint); border-bottom: 1px solid var(--line); }
+  .demo-note .wrap { padding-top: 10px; padding-bottom: 10px; font-size: 0.92rem; }
+  .demo-note a { font-weight: 600; }
+
+  nav.tabs { border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 3; }
+  nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+  nav.tabs a { display: block; text-decoration: none; padding: 14px 14px 12px; font-weight: 600; color: var(--ink-soft); border-bottom: 3px solid transparent; white-space: nowrap; }
+  nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 0.78rem; text-align: center; }
+  .badge:empty { display: none; }
+
+  main.wrap { padding-top: 22px; padding-bottom: 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .muted { color: var(--ink-soft); }
+  .sec-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 1.35rem; margin-right: auto; }
+  .crumb { font-size: 0.9rem; margin-bottom: 8px; }
+  .crumb a { font-weight: 600; text-decoration: none; }
+
+  /* WhatsApp status */
+  .wa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; margin-bottom: 16px; }
+  .wa .dot { width: 12px; height: 12px; border-radius: 50%; background: #9AA6B1; }
+  .wa[data-state="connected"] .dot, .state-dot[data-state="connected"] { background: var(--good); }
+  .wa[data-state="attention"] .dot, .wa[data-state="error"] .dot, .state-dot[data-state="attention"], .state-dot[data-state="error"] { background: var(--bad); }
+  .wa[data-state="no_token"] .dot, .state-dot[data-state="no_token"] { background: #D39B1F; }
+  .wa .ttl { font-weight: 600; }
+  .wa .det { grid-column: 2 / -1; color: var(--ink-soft); font-size: 0.9rem; }
+  .state-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #9AA6B1; margin-right: 4px; vertical-align: 1px; }
+
+  /* Overview */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .tile .n { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1.1; }
+  .tile .l { color: var(--ink-soft); font-size: 0.9rem; }
+  .tile.alert { border-color: var(--warn); background: var(--warn-tint); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 12px; }
+  .chart { width: 100%; height: 180px; display: block; }
+  .chart rect { fill: var(--accent); }
+  .chart text { font-size: 10px; fill: var(--ink-soft); font-family: var(--body); }
+  .hbar { display: grid; grid-template-columns: 130px 1fr 34px; gap: 8px; align-items: center; margin: 7px 0; font-size: 0.92rem; }
+  .hbar .track { height: 10px; background: var(--muted); border-radius: 6px; overflow: hidden; }
+  .hbar .fill { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+  .hbar .v { text-align: right; font-weight: 600; }
+  .empty { color: var(--ink-soft); padding: 18px 0; }
+
+  /* Lists */
+  .lead { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .lead:last-child { border-bottom: 0; }
+  .lead .who { font-weight: 600; }
+  .lead .when { color: var(--accent); font-weight: 600; text-align: right; }
+  .lead .what, .lead .meta { grid-column: 1 / -1; }
+  .lead .meta { font-size: 0.86rem; color: var(--ink-soft); display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
+  .lead .meta a { font-weight: 600; }
+  .lead .acts { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 0.8rem; font-weight: 600; }
+  .pill.booking { background: var(--tint); color: var(--accent); }
+  .pill.handover { background: var(--warn-tint); color: var(--warn); }
+  .pill.done, .pill.active { background: #E3F4E8; color: var(--good); }
+  .pill.cancelled, .pill.paused { background: #EEF0F2; color: #5B6670; }
+  .pill.new { background: var(--warn); color: #fff; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips a { text-decoration: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 0.88rem; color: var(--ink-soft); }
+  .chips a[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .convs { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .clist { padding: 6px; max-height: 70vh; overflow-y: auto; }
+  .citem { display: block; text-decoration: none; color: inherit; border-radius: 12px; padding: 10px 12px; }
+  .citem:hover { background: var(--muted); }
+  .citem[aria-current="true"] { background: var(--tint); }
+  .citem .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .citem .top span:last-child { font-weight: 500; font-size: 0.82rem; color: var(--ink-soft); white-space: nowrap; }
+  .citem .sn { display: block; color: var(--ink-soft); font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .transcript { display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow-y: auto; background: var(--muted); border-radius: 14px; padding: 14px; }
+  .b { max-width: 82%; padding: 8px 12px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .b.user { align-self: flex-end; background: var(--tint); border-bottom-right-radius: 5px; }
+  .b.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+  .b.ur { font-family: var(--urdu); line-height: 2.1; }
+  .b time { display: block; font-size: 0.75rem; color: var(--ink-soft); margin-top: 3px; }
+  .thead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .thead h3 { margin: 0 auto 0 0; }
+
+  /* Business info */
+  .info-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .toc { position: sticky; top: 64px; display: flex; flex-direction: column; gap: 2px; }
+  .toc a { text-decoration: none; color: var(--ink-soft); font-weight: 600; font-size: 0.92rem; padding: 7px 10px; border-radius: 10px; }
+  .toc a:hover { background: var(--card); color: var(--ink); }
+  .isec { scroll-margin-top: 64px; margin-bottom: 16px; }
+  .isec > h3 { font-size: 1.1rem; margin-bottom: 4px; }
+  .isec > .hint { margin: 0 0 12px; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-top: 12px; }
+  .fields .wide, .fields .rowsfield { grid-column: 1 / -1; }
+  .hint { font-size: 0.88rem; color: var(--ink-soft); margin: 6px 0 0; }
+  .note { font-size: 0.88rem; background: var(--tint); border-radius: 10px; padding: 8px 12px; margin: 10px 0 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rlist { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .ritem { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px 10px; padding: 12px 48px 12px 12px; background: var(--muted); border: 1px solid var(--line); border-radius: 14px; }
+  .ritem .wide { grid-column: span 2; }
+  .ritem label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 3px; }
+  .ritem input { padding: 8px 10px; }
+  .rm { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-soft); display: grid; place-items: center; }
+  .rm:hover { background: #fff; color: var(--bad); }
+  .rm svg { width: 16px; height: 16px; }
+  .staff { display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin-bottom: 10px; }
+  .staff .one { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 6px; align-items: center; }
+  .staff .rm { position: static; }
+  fieldset.wabox { border: 1px solid var(--line); border-radius: 14px; padding: 6px 16px 16px; margin: 18px 0 0; }
+  fieldset.wabox legend { font-family: var(--display); font-weight: 600; padding: 0 6px; }
+  .note.bad { background: var(--warn-tint); color: var(--bad); }
+  .savebar { position: sticky; bottom: 0; z-index: 2; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(6px); padding: 12px 0; border-top: 1px solid var(--line); margin-top: 8px; }
+  @supports not (background: color-mix(in srgb, red 50%, blue)) { .savebar { background: var(--page); } }
+
+  /* Businesses (admin) */
+  table.keys { width: 100%; border-collapse: collapse; }
+  code { font-size: 0.85rem; background: var(--muted); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+  .kv { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .kv > span { font-weight: 600; font-size: 0.9rem; }
+  .kv a { font-weight: 600; word-break: break-all; }
+  .bizrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .bizrow:last-child { border-bottom: 0; }
+  .bizrow .nm { font-weight: 600; font-size: 1.02rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .bizrow .sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .bizrow .stats { color: var(--ink-soft); font-size: 0.88rem; grid-column: 1 / -1; }
+  .bizrow .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Confirm dialog */
+  dialog.modal { border: 0; padding: 0; border-radius: 20px; width: min(440px, calc(100vw - 32px)); background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(15, 34, 51, 0.28); }
+  dialog.modal::backdrop { background: rgba(15, 34, 51, 0.45); backdrop-filter: blur(2px); }
+  dialog.modal form { padding: 22px 22px 18px; }
+  dialog.modal h2 { font-size: 1.3rem; margin-bottom: 8px; }
+  dialog.modal p { margin: 0 0 18px; color: var(--ink-soft); }
+  dialog.modal .row { justify-content: flex-end; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.modal[open] { animation: pop 160ms ease-out; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  }
+
+  @media (max-width: 980px) {
+    .info-layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+  }
+  @media (max-width: 860px) {
+    .fields, .three { grid-template-columns: minmax(0, 1fr); }
+    .ritem { grid-template-columns: minmax(0, 1fr); }
+    .ritem .wide { grid-column: auto; }
+    .kv { grid-template-columns: minmax(0, 1fr) auto; }
+    .kv > span { grid-column: 1 / -1; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2, .convs { grid-template-columns: minmax(0, 1fr); }
+    .convs[data-open="true"] .clist-card { display: none; }
+    .convs:not([data-open="true"]) .tcard { display: none; }
+    .wrap { padding: 0 14px; }
+    .hbar { grid-template-columns: 110px 1fr 30px; }
+    .brand { font-size: 1.3rem; }
+    header.bar .wrap { gap: 10px; }
+    .biz { flex: 1 1 auto; }
+    #days { max-width: 128px; font-size: 0.88rem; }
+    header.bar .btn.small { padding: 5px 10px; min-height: 32px; }
+  }
+  @media (min-width: 861px) { .back { display: none; } }
+</style>
+</head>
+<body data-persona="clinic">
+
+<section class="login" id="login" hidden>
+  <form id="loginForm">
+    <h1>Sara dashboard</h1>
+    <p>Enter the dashboard key you were given to see your chats and requests.</p>
+    <label class="f" for="key">Dashboard key</label>
+    <input class="t" id="key" type="password" autocomplete="current-password" required>
+    <div class="row" style="margin-top:14px"><button class="btn" type="submit">Open dashboard</button></div>
+    <div class="err" id="loginErr" role="alert" style="margin-top:10px"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="bar">
+    <div class="wrap">
+      <span class="brand">Sara</span>
+      <span class="biz" id="biz"></span>
+      <select id="pick" aria-label="Business" hidden></select>
+      <select id="days" aria-label="Period">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">Last 12 months</option>
+      </select>
+      <button class="btn ghost small" id="logout" type="button">Log out</button>
+    </div>
+  </header>
+  <div class="demo-note" id="demoNote" hidden>
+    <div class="wrap">Demo dashboard: it shows only the chats you made in this browser on the <a id="demoBack" href="/">Sara demo</a>. Each business gets its own private dashboard with all of its WhatsApp chats.</div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <div class="wrap">
+      <a data-page="overview" data-nav>Overview</a>
+      <a data-page="requests" data-nav>Requests<span class="badge" id="newCount"></span></a>
+      <a data-page="conversations" data-nav>Conversations</a>
+      <a data-page="info" data-nav id="tabInfo">Business info</a>
+      <a data-page="businesses" data-nav id="tabBiz" hidden>Businesses</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section data-panel="overview">
+      <div class="card wa" id="waCard" hidden>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="ttl" id="waTitle"></span>
+        <a class="btn ghost small" id="waAction" data-nav hidden></a>
+        <span class="det" id="waDetail"></span>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="n" id="tConv">0</div><div class="l">People who messaged</div></div>
+        <div class="tile"><div class="n" id="tMsg">0</div><div class="l">Messages received</div></div>
+        <div class="tile"><div class="n" id="tBook">0</div><div class="l" id="tBookL">Requests</div></div>
+        <div class="tile" id="tNeedBox"><div class="n" id="tNeed">0</div><div class="l">Waiting for your team</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Chats per day</h3>
+          <svg class="chart" id="chart" role="img" aria-label="Chats per day"></svg>
+        </div>
+        <div class="card">
+          <h3>What people ask about</h3>
+          <div id="topics"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="sec-head"><h3 style="margin:0 auto 0 0">Waiting for your team</h3><a class="btn ghost small" data-nav data-page="requests">See all requests</a></div>
+        <div id="waiting"></div>
+      </div>
+    </section>
+
+    <section data-panel="requests" hidden>
+      <div class="sec-head">
+        <h2>Requests</h2>
+        <div class="chips" id="statusChips">
+          <a data-nav data-status="new">New</a>
+          <a data-nav data-status="done">Done</a>
+          <a data-nav data-status="cancelled">Cancelled</a>
+          <a data-nav data-status="all">All</a>
+        </div>
+        <button class="btn ghost small" type="button" data-export="leads">Download (Excel)</button>
+      </div>
+      <div class="card" id="leads"></div>
+    </section>
+
+    <section data-panel="conversations" hidden>
+      <div class="sec-head">
+        <h2>Conversations</h2>
+        <input class="t" id="search" type="search" placeholder="Search name, number or words" style="max-width:280px" aria-label="Search conversations">
+        <div class="chips" id="chanChips">
+          <a data-nav data-chan="">All</a>
+          <a data-nav data-chan="whatsapp">WhatsApp</a>
+          <a data-nav data-chan="site">Website</a>
+          <a data-nav data-chan="web">Demo page</a>
+        </div>
+        <button class="btn ghost small" type="button" data-export="messages">Download (Excel)</button>
+      </div>
+      <div class="convs" id="convs">
+        <div class="card clist-card"><div class="clist" id="clist"></div></div>
+        <div class="card tcard">
+          <div class="thead">
+            <a class="btn ghost small back" id="back" data-nav>Back</a>
+            <h3 id="tTitle">Pick a conversation</h3>
+            <a class="btn small" id="tWa" target="_blank" rel="noopener" hidden>Reply on WhatsApp</a>
+          </div>
+          <div class="transcript" id="transcript"><div class="empty">Choose a conversation on the left to read it.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="info" hidden>
+      <div class="sec-head"><h2>Business info</h2></div>
+      <p class="muted" style="margin:-6px 0 16px">Sara answers only from what is written here. Fill in what you can; empty boxes are simply not known to Sara. Changes reach Sara within a minute.</p>
+      <div class="info-layout">
+        <nav class="toc" id="toc" aria-label="Business info sections"></nav>
+        <form id="infoForm" novalidate>
+          <div id="infoSecs"></div>
+          <div class="card isec" id="sec-greeting" hidden>
+            <h3>How Sara greets people</h3>
+            <p class="hint">The first message and the three buttons under it.</p>
+            <div class="fields">
+              <div class="wide"><label class="f" for="sIntro">First message</label><textarea class="t" id="sIntro" rows="4" maxlength="1000"></textarea></div>
+              <div class="wide"><span class="f">Quick buttons (up to 20 letters each)</span><div class="three"><input class="t" id="sQ1" maxlength="20" aria-label="Quick button 1"><input class="t" id="sQ2" maxlength="20" aria-label="Quick button 2"><input class="t" id="sQ3" maxlength="20" aria-label="Quick button 3"></div></div>
+            </div>
+          </div>
+          <div class="card isec" id="sec-alerts">
+            <h3>Team alerts on WhatsApp</h3>
+            <p class="hint">Every new request, and every chat that needs a person, is sent to these numbers. Up to 5.</p>
+            <div style="margin-top:12px" data-staff="info"></div>
+          </div>
+          <div class="savebar">
+            <div class="row">
+              <button class="btn" type="submit" id="infoSave">Save</button>
+              <button class="btn ghost" type="button" id="infoReset" hidden>Restore original</button>
+              <span id="infoMsg" aria-live="polite"></span>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section data-panel="businesses" hidden>
+      <div id="bizListView">
+        <div class="sec-head"><h2>Businesses</h2><a class="btn" data-nav id="addBiz">Add business</a></div>
+        <div class="card"><div id="bizList"><div class="empty">Loading…</div></div></div>
+      </div>
+
+      <div id="bizFormView" hidden>
+        <div class="crumb"><a data-nav data-page="businesses">Businesses</a></div>
+        <form class="card" id="bizForm" novalidate>
+          <h2 id="bizFormTitle" style="font-size:1.35rem">Add a business</h2>
+          <p class="hint">Business info (fees, timings, addresses) is filled in on the next page.</p>
+          <div class="fields">
+            <div><label class="f" for="bName">Business name</label><input class="t" id="bName" required maxlength="80" placeholder="Al-Noor Grammar School"></div>
+            <div><label class="f" for="bId">Link name</label><input class="t" id="bId" required maxlength="30" pattern="[a-z][a-z0-9]{2,29}" placeholder="alnoor"><p class="hint">Small letters and numbers. Used in the chat link. Cannot be changed later.</p></div>
+            <div><label class="f" for="bType">Type</label><select class="t" id="bType"></select></div>
+            <div><label class="f" for="bNoun">What customers book</label><input class="t" id="bNoun" maxlength="30"><p class="hint">For example: campus visit, appointment, property viewing.</p></div>
+            <div class="wide"><label class="check"><input type="checkbox" id="bConfirm" checked> The team confirms each booking time (Sara takes it as a request)</label></div>
+            <div class="wide"><label class="f" for="bIntro">First message Sara sends</label><textarea class="t" id="bIntro" rows="4" maxlength="1000"></textarea><p class="hint">Leave empty to use a standard greeting with the business name.</p></div>
+            <div class="wide"><span class="f">Three quick buttons (up to 20 letters each)</span><div class="three"><input class="t" id="bQ1" maxlength="20" aria-label="Quick button 1"><input class="t" id="bQ2" maxlength="20" aria-label="Quick button 2"><input class="t" id="bQ3" maxlength="20" aria-label="Quick button 3"></div></div>
+            <div class="wide"><span class="f">Team alerts on WhatsApp</span><div data-staff="biz"></div></div>
+            <div><label class="f" for="bAccent">Brand colour</label><input class="t" id="bAccent" type="color" value="#0B7A75" style="height:44px;padding:4px"></div>
+          </div>
+          <fieldset class="wabox">
+            <legend>WhatsApp connection</legend>
+            <div class="fields">
+              <div><label class="f" for="bPhone">Phone number ID</label><input class="t" id="bPhone" inputmode="numeric" autocomplete="off" placeholder="Add when their number is connected"><p class="hint">Meta → WhatsApp Manager → Phone numbers.</p></div>
+              <div><label class="f" for="bWaba">WhatsApp Business Account ID</label><input class="t" id="bWaba" inputmode="numeric" autocomplete="off" placeholder="Only for the business's own Meta account"><p class="hint">With a token, Sara is connected to this account when you save.</p></div>
+              <div class="wide"><label class="check"><input type="checkbox" id="bOwn"> The business uses its own Meta account (it pays Meta itself)</label></div>
+              <div data-own><label class="f" for="bToken">Access token</label><input class="t" id="bToken" type="password" autocomplete="off" spellcheck="false"><p class="hint" id="bTokenHint">Permanent System User token from the business's Meta account.</p><label class="check" id="bTokenClearRow" hidden><input type="checkbox" id="bTokenClear"> Remove the saved token</label></div>
+              <div data-own><label class="f" for="bSecret">App secret</label><input class="t" id="bSecret" type="password" autocomplete="off" spellcheck="false"><p class="hint" id="bSecretHint">Meta app → App settings → Basic. Used to check that messages really come from Meta.</p><label class="check" id="bSecretClearRow" hidden><input type="checkbox" id="bSecretClear"> Remove the saved app secret</label></div>
+            </div>
+          </fieldset>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="bSave">Save business</button><a class="btn ghost" data-nav data-page="businesses">Cancel</a><span class="err" id="bErr" role="alert"></span></div>
+        </form>
+      </div>
+
+      <div id="bizSetupView" hidden>
+        <div class="crumb"><a data-nav data-page="businesses">Businesses</a></div>
+        <div class="card">
+          <h2 style="font-size:1.35rem;margin-bottom:6px">Ready: <span id="doneName"></span></h2>
+          <p class="muted" style="margin:0 0 8px">Send the business its dashboard key, and give its web developer the website code.</p>
+          <p class="note" id="doneSub" hidden></p>
+          <div class="kv"><span>Dashboard</span><code id="doneDash"></code><button class="btn ghost small" type="button" data-copyfrom="doneDash">Copy</button></div>
+          <div class="kv"><span>Dashboard key</span><code id="doneKey"></code><button class="btn ghost small" type="button" data-copyfrom="doneKey">Copy</button></div>
+          <div class="kv"><span>Website code</span><code id="doneSnippet"></code><button class="btn ghost small" type="button" data-copyfrom="doneSnippet">Copy</button></div>
+          <div class="kv"><span>Chat link</span><code id="doneChat"></code><button class="btn ghost small" type="button" data-copyfrom="doneChat">Copy</button></div>
+          <div class="kv"><span>Demo page</span><a id="doneDemo" target="_blank" rel="noopener"></a></div>
+          <div class="row" style="margin-top:14px"><a class="btn" id="doneInfo" data-nav>Fill in business info</a><a class="btn ghost" id="doneEdit" data-nav>Edit</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog class="modal" id="confirm" aria-labelledby="cTitle" aria-describedby="cBody">
+  <form method="dialog">
+    <h2 id="cTitle"></h2>
+    <p id="cBody"></p>
+    <div class="row"><button class="btn ghost" value="cancel" autofocus>Cancel</button><button class="btn" value="ok" id="cOk"></button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} },
+  };
+  const BASE = '/dashboard';
+  const demo = new URLSearchParams(location.search).get('demo');
+  const sid = (() => { try { return localStorage.getItem('sara_sid') || ''; } catch { return ''; } })();
+  const S = { key: demo ? '' : store.get('sara_key') || '', me: null, persona: null, days: 30, page: null, origin: location.origin };
+
+  const tz = { timeZone: 'Asia/Karachi' };
+  const fmt = (ms) => new Date(ms).toLocaleString('en-GB', { ...tz, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+  const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return 'now'; if (m < 60) return m + 'm'; const h = Math.round(m / 60); if (h < 24) return h + 'h'; return Math.round(h / 24) + 'd'; };
+  const agoLong = (ms) => { const a = ago(ms); return a === 'now' ? 'just now' : a.replace(/m$/, ' min ago').replace(/h$/, ' hours ago').replace(/d$/, ' days ago').replace(/^1 hours/, '1 hour').replace(/^1 days/, '1 day'); };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const waFmt = (s) => esc(s).replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<strong>$2</strong>');
+  const phone = (c) => (c ? '+' + String(c).replace(/^(92)(\d{3})(\d+)/, '$1 $2 $3') : '');
+  const local = (n) => (n && /^92\d{10}$/.test(n) ? '0' + n.slice(2, 5) + ' ' + n.slice(5) : n || '');
+  const X_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+  async function api(path, opts = {}) {
+    const url = new URL(path, location.origin);
+    if (S.persona && !url.searchParams.has('persona')) url.searchParams.set('persona', S.persona);
+    const headers = { ...(opts.body ? { 'content-type': 'application/json' } : {}) };
+    if (S.key) headers.authorization = 'Bearer ' + S.key; else if (sid) headers['x-sara-sid'] = sid;
+    const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    if (opts.raw) return res;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || 'request_failed'); e.status = res.status; e.data = data; throw e; }
+    return data;
+  }
+
+  /* ---------- confirm dialog ---------- */
+  function ask({ title, body, ok, danger }) {
+    const d = $('#confirm');
+    $('#cTitle').textContent = title; $('#cBody').textContent = body;
+    const b = $('#cOk'); b.textContent = ok; b.classList.toggle('danger', Boolean(danger));
+    d.returnValue = '';
+    d.showModal();
+    return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true }));
+  }
+  $('#confirm').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close('cancel'); }); // click outside closes
+
+  /* ---------- page addresses ----------
+     /dashboard/overview, /requests?status=done, /conversations/<id>, /info,
+     /businesses, /businesses/new, /businesses/<id>/edit, /businesses/<id>/setup
+     ?b=<business> picks the business for the admin; ?demo=<sample> is the demo dashboard. */
+  function href(page, sub = '', query = {}) {
+    const q = new URLSearchParams();
+    if (demo) q.set('demo', demo);
+    else if (S.me && S.me.role === 'admin' && S.persona && page !== 'businesses') q.set('b', query.b || S.persona);
+    for (const [k, v] of Object.entries(query)) if (k !== 'b' && k !== 'demo' && v) q.set(k, v);
+    const qs = q.toString();
+    return BASE + '/' + page + (sub ? '/' + sub : '') + (qs ? '?' + qs : '');
+  }
+  function go(url, replace) {
+    if (url !== location.pathname + location.search) history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    route();
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-nav]');
+    if (!a || !a.getAttribute('href') || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault(); go(a.getAttribute('href'));
+  });
+  window.addEventListener('popstate', () => route());
+
+  function parse() {
+    const parts = location.pathname.slice(BASE.length).split('/').filter(Boolean).map(decodeURIComponent);
+    const q = new URLSearchParams(location.search);
+    return { page: parts[0] || '', sub: parts.slice(1), q };
+  }
+  const PAGES = ['overview', 'requests', 'conversations', 'info', 'businesses'];
+  const TITLES = { overview: 'Overview', requests: 'Requests', conversations: 'Conversations', info: 'Business info', businesses: 'Businesses' };
+
+  function route() {
+    if (!S.me) return;
+    const { page, sub, q } = parse();
+    const isAdmin = S.me.role === 'admin', isDemo = S.me.role === 'demo';
+    let p = PAGES.includes(page) ? page : 'overview';
+    if (p === 'info' && isDemo) p = 'overview';
+    if (p === 'businesses' && !isAdmin) p = 'overview';
+    const rest = Object.fromEntries([...q].filter(([k]) => k !== 'b' && k !== 'demo'));
+    if (p !== page) return go(href(p, '', rest), true); // unknown or not allowed: land on a real page
+    // Admin: the business comes from ?b=. Keep it in the address so links can be shared.
+    if (isAdmin && p !== 'businesses') {
+      const b = q.get('b');
+      if (!b || !S.me.personas.some((x) => x.id === b)) return go(href(p, sub.map(encodeURIComponent).join('/'), rest), true);
+      if (b !== S.persona) switchPersona(b);
+    }
+    S.page = p;
+    $$('nav.tabs a').forEach((a) => {
+      a.href = href(a.dataset.page);
+      if (a.dataset.page === p) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    $$('a[data-page]').filter((a) => !a.closest('nav.tabs')).forEach((a) => { a.href = href(a.dataset.page); });
+    $$('[data-panel]').forEach((x) => { x.hidden = x.dataset.panel !== p; });
+    $('#days').hidden = p !== 'overview';
+    const biz = current();
+    document.title = (TITLES[p] || 'Dashboard') + ' · ' + (p === 'businesses' ? 'Sara admin' : biz ? biz.business : 'Sara');
+    if (p === 'overview') { loadOverview(); loadWhatsApp(); }
+    if (p === 'requests') showRequests(q.get('status') || 'new');
+    if (p === 'conversations') showConversations(q.get('channel') || '', sub[0] || null);
+    if (p === 'info') loadInfo();
+    if (p === 'businesses') showBusinesses(sub);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- login ---------- */
+  async function start() {
+    if (demo) S.persona = demo;
+    try {
+      S.me = await api('/api/dash/me');
+    } catch (e) {
+      $('#app').hidden = true; $('#login').hidden = false;
+      if (demo) $('#loginErr').textContent = sid ? 'This demo link is not valid.' : 'Open the Sara demo in this browser and send a message first, then come back.';
+      else if (S.key) $('#loginErr').textContent = e.data && e.data.adminKeySet === false ? 'The dashboard is not switched on yet.' : 'That key did not work. Check it and try again.';
+      store.set('sara_key', null); S.key = '';
+      return;
+    }
+    $('#login').hidden = true; $('#app').hidden = false;
+    const isDemo = S.me.role === 'demo';
+    $('#demoNote').hidden = !isDemo;
+    if (isDemo) $('#demoBack').href = '/?demo=' + demo;
+    $('#logout').hidden = isDemo;
+    $('#tabInfo').hidden = isDemo;
+    $('#tabBiz').hidden = S.me.role !== 'admin';
+    $('#chanChips').hidden = isDemo;
+    refreshPicker();
+    const saved = store.get('sara_persona');
+    const pick = S.me.personas.some((p) => p.id === S.persona) ? S.persona : S.me.personas.some((p) => p.id === saved) ? saved : S.me.personas[0].id;
+    switchPersona(pick, true);
+    route();
+  }
+  $('#loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    S.key = $('#key').value.trim(); store.set('sara_key', S.key); $('#loginErr').textContent = '';
+    start();
+  });
+  $('#logout').addEventListener('click', () => { store.set('sara_key', null); location.href = BASE; });
+
+  function current() { return S.me && S.me.personas.find((p) => p.id === S.persona); }
+  function switchPersona(id, quiet) {
+    S.persona = id; store.set('sara_persona', id);
+    document.body.dataset.persona = id;
+    const p = current();
+    const st = document.body.style;
+    if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) {
+      const n = parseInt(p.accent.slice(1), 16), mix = (c) => Math.round(c * 0.14 + 255 * 0.86);
+      st.setProperty('--accent', p.accent); st.setProperty('--tint', `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`);
+    } else { st.removeProperty('--accent'); st.removeProperty('--tint'); }
+    $('#biz').textContent = p.business;
+    $('#pick').value = id;
+    $('#tBookL').textContent = p.bookingNoun.replace(/^./, (c) => c.toUpperCase()) + 's';
+    INFO = null;
+    if (!quiet) refreshCounts();
+  }
+  $('#pick').addEventListener('change', (e) => {
+    const page = S.page === 'businesses' ? 'overview' : S.page;
+    go(href(page, '', { b: e.target.value }));
+  });
+  $('#days').addEventListener('change', (e) => { S.days = Number(e.target.value); loadOverview(); });
+  function refreshPicker() {
+    const pick = $('#pick');
+    pick.hidden = S.me.personas.length < 2;
+    pick.innerHTML = S.me.personas.map((p) => `<option value="${p.id}">${esc(p.business)}${p.sample ? ' (sample)' : ''}</option>`).join('');
+    if (S.persona) pick.value = S.persona;
+  }
+
+  /* ---------- overview ---------- */
+  async function loadOverview() {
+    let d;
+    try { d = await api('/api/dash/summary?days=' + S.days); } catch (e) { return problem(e); }
+    $('#tConv').textContent = d.conversations;
+    $('#tMsg').textContent = d.messages;
+    $('#tBook').textContent = d.leads.booking.new + d.leads.booking.done;
+    const need = d.leads.booking.new + d.leads.handover.new;
+    $('#tNeed').textContent = need;
+    $('#tNeedBox').classList.toggle('alert', need > 0);
+    drawChart(d.perDay, d.days);
+    const max = Math.max(1, ...d.topics.map((t) => t.n));
+    $('#topics').innerHTML = d.topics.length ? d.topics.map((t) => `<div class="hbar"><span>${esc(t.label)}</span><span class="track"><span class="fill" style="width:${Math.max(4, (t.n / max) * 100)}%"></span></span><span class="v">${t.n}</span></div>`).join('') : '<div class="empty">No messages in this period yet.</div>';
+    refreshCounts();
+  }
+
+  // What the WhatsApp card says, for the business and (with more detail) for the admin.
+  function waText(w, admin) {
+    const last = w.lastMessageAt ? 'Last WhatsApp message received ' + agoLong(w.lastMessageAt) + '.' : 'No WhatsApp messages received yet.';
+    const who = [w.number, w.name].filter(Boolean).join(' · ');
+    const q = { GREEN: '', YELLOW: ' Message quality is medium.', RED: ' Message quality is low: Meta may limit this number.' }[w.quality] || '';
+    switch (w.state) {
+      case 'connected': return { title: 'WhatsApp connected', short: 'WhatsApp connected' + (admin && w.ownToken ? ' (own Meta account)' : ''), detail: (who ? who + '. ' : '') + last + q };
+      case 'not_linked': return { title: 'WhatsApp not connected yet', short: 'WhatsApp not connected', detail: admin ? 'Add the WhatsApp phone number ID from Meta under Businesses → Edit.' : 'Sara already answers on your website. Your WhatsApp number is connected by the Sara team.' };
+      case 'no_token': return { title: 'WhatsApp is being set up', short: 'WhatsApp setup pending', detail: admin ? 'The number is linked, but there is no access token: add the business\'s own token under Edit, or set WHATSAPP_TOKEN in Cloudflare.' : 'Your number is linked and will start answering soon.' };
+      case 'attention': return { title: 'WhatsApp needs attention', short: 'WhatsApp needs attention', detail: 'Meta shows this number as ' + (w.metaStatus || 'not connected').toLowerCase().replace(/_/g, ' ') + '. ' + (admin ? 'Check it in WhatsApp Manager.' : 'Please contact the Sara team.') };
+      default: return { title: 'WhatsApp check failed', short: 'WhatsApp check failed', detail: admin ? (w.detail || 'Meta did not answer.') + ' Check the phone number ID and the token.' : 'Please contact the Sara team.' };
+    }
+  }
+  async function loadWhatsApp() {
+    const card = $('#waCard'), p = current();
+    if (S.me.role === 'demo' || !p || !p.client) { card.hidden = true; return; }
+    let w;
+    try { w = await api('/api/dash/whatsapp'); } catch (e) { card.hidden = true; return problem(e); }
+    if (S.persona !== p.id) return;
+    const t = waText(w, S.me.role === 'admin');
+    card.dataset.state = w.state; card.hidden = false;
+    $('#waTitle').textContent = t.title; $('#waDetail').textContent = t.detail;
+    const act = $('#waAction');
+    act.hidden = !(S.me.role === 'admin' && w.state !== 'connected');
+    act.textContent = 'Edit business'; act.href = href('businesses', encodeURIComponent(p.id) + '/edit');
+  }
+
+  function drawChart(rows, days) {
+    const svg = $('#chart');
+    const W = svg.clientWidth || 600, H = 180, pad = { l: 26, r: 6, t: 10, b: 22 };
+    const n = Math.min(days, 90);
+    const byDay = new Map(rows.map((r) => [r.day, r.chats]));
+    const list = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(Date.now() + 5 * 3600000 - i * 86400000).toISOString().slice(0, 10);
+      list.push({ d, v: byDay.get(d) || 0 });
+    }
+    const max = Math.max(1, ...list.map((x) => x.v));
+    const bw = (W - pad.l - pad.r) / list.length;
+    const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+    let out = `<line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b}" y2="${H - pad.b}" stroke="#D5DDE4"/>`;
+    out += `<text x="${pad.l - 6}" y="${y(max) + 4}" text-anchor="end">${max}</text><text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end">0</text>`;
+    list.forEach((x, i) => {
+      const h = H - pad.b - y(x.v);
+      if (x.v) out += `<rect x="${pad.l + i * bw + bw * 0.15}" y="${y(x.v)}" width="${Math.max(1, bw * 0.7)}" height="${h}" rx="2"><title>${x.d}: ${x.v} chats</title></rect>`;
+      const every = Math.ceil(list.length / 7);
+      if ((i % every === 0 && list.length - 1 - i >= every / 2) || i === list.length - 1) out += `<text x="${i === list.length - 1 ? W - pad.r : pad.l + i * bw + bw / 2}" y="${H - 6}" text-anchor="${i === list.length - 1 ? 'end' : 'middle'}">${new Date(x.d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</text>`;
+    });
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = out;
+  }
+
+  /* ---------- requests ---------- */
+  async function refreshCounts() {
+    let all;
+    try { all = await api('/api/dash/leads?status=new'); } catch (e) { return problem(e); }
+    $('#newCount').textContent = all.items.length || '';
+    if (S.page === 'overview') $('#waiting').innerHTML = all.items.length ? all.items.slice(0, 5).map(leadHtml).join('') : '<div class="empty">Nothing waiting. New requests from Sara appear here.</div>';
+  }
+  let leadStatus = 'new';
+  async function showRequests(status) {
+    leadStatus = ['new', 'done', 'cancelled', 'all'].includes(status) ? status : 'new';
+    $$('#statusChips a').forEach((a) => { a.href = href('requests', '', { status: a.dataset.status === 'new' ? '' : a.dataset.status }); a.setAttribute('aria-current', String(a.dataset.status === leadStatus)); });
+    let d;
+    try { d = await api('/api/dash/leads' + (leadStatus !== 'all' ? '?status=' + leadStatus : '')); } catch (e) { return problem(e); }
+    $('#leads').innerHTML = d.items.length ? d.items.map(leadHtml).join('') : `<div class="empty">${leadStatus === 'new' ? 'Nothing waiting. New requests from Sara appear here.' : 'Nothing here yet.'}</div>`;
+    refreshCounts();
+  }
+  function leadHtml(l) {
+    const p = current();
+    const kind = l.kind === 'booking' ? `<span class="pill booking">${esc(p.bookingNoun)}</span>` : '<span class="pill handover">Needs a person</span>';
+    const status = `<span class="pill ${l.status}">${l.status === 'new' ? 'New' : l.status === 'done' ? 'Done' : 'Cancelled'}</span>`;
+    const wa = (l.contact ? `<a href="https://wa.me/${esc(l.contact)}" target="_blank" rel="noopener">${esc(phone(l.contact))}</a>` : '<span>No number</span>') + (l.channel === 'site' ? '<span>From the website</span>' : l.channel === 'web' ? '<span>Demo page</span>' : '');
+    const acts = l.status === 'new'
+      ? `<button class="btn small" data-lead="${l.id}" data-set="done">Mark done</button><button class="btn ghost small" data-lead="${l.id}" data-set="cancelled">Cancel</button>`
+      : `<button class="btn ghost small" data-lead="${l.id}" data-set="new">Move back to new</button>`;
+    return `<div class="lead">
+      <span class="who">${esc(l.name || (l.kind === 'handover' ? 'Customer' : 'No name'))}</span>
+      <span class="when">${esc(l.when_text || '')}</span>
+      <span class="what">${esc(l.detail || '')}</span>
+      <span class="meta">${kind}${status}${wa}<span>${esc(fmt(l.created_at))}</span>${l.conv_id ? `<a data-nav href="${esc(href('conversations', encodeURIComponent(l.conv_id)))}">Read chat</a>` : ''}</span>
+      <span class="acts">${acts}</span>
+    </div>`;
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-lead]');
+    if (!b) return;
+    b.disabled = true;
+    try { await api('/api/dash/leads', { method: 'POST', body: { id: Number(b.dataset.lead), status: b.dataset.set } }); } catch (err) { problem(err); }
+    if (S.page === 'requests') showRequests(leadStatus); else { loadOverview(); }
+  });
+
+  /* ---------- conversations ---------- */
+  let chan = '', searchTimer;
+  $('#search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadConversations, 300); });
+  async function showConversations(channel, convId) {
+    chan = ['whatsapp', 'site', 'web'].includes(channel) ? channel : '';
+    $$('#chanChips a').forEach((a) => { a.href = href('conversations', '', { channel: a.dataset.chan }); a.setAttribute('aria-current', String(a.dataset.chan === chan)); });
+    $('#back').href = href('conversations', '', { channel: chan });
+    S.convId = convId;
+    $('#convs').dataset.open = String(Boolean(convId));
+    await loadConversations();
+    if (convId) openConv(convId);
+    else { $('#tTitle').textContent = 'Pick a conversation'; $('#tWa').hidden = true; $('#transcript').innerHTML = '<div class="empty">Choose a conversation on the left to read it.</div>'; }
+  }
+  async function loadConversations() {
+    const q = $('#search').value.trim();
+    let d;
+    try { d = await api('/api/dash/conversations?limit=100' + (q ? '&q=' + encodeURIComponent(q) : '') + (chan ? '&channel=' + chan : '')); } catch (e) { return problem(e); }
+    $('#clist').innerHTML = d.items.length ? d.items.map((c) => `<a class="citem" data-nav href="${esc(href('conversations', encodeURIComponent(c.id), { channel: chan }))}" data-open="${esc(c.id)}" aria-current="${c.id === S.convId}">
+        <span class="top"><span>${esc(c.contact_name || (c.contact ? phone(c.contact) : 'Website visitor'))}</span><span>${ago(c.last_at)}</span></span>
+        <span class="sn">${c.channel === 'site' ? 'Website · ' : c.channel === 'web' ? 'Demo · ' : ''}${esc(c.last_text || '')}</span></a>`).join('') : '<div class="empty" style="padding:14px">No conversations yet.</div>';
+  }
+  async function openConv(id) {
+    $$('.citem').forEach((x) => x.setAttribute('aria-current', String(x.dataset.open === id)));
+    let d;
+    try { d = await api('/api/dash/conversation?id=' + encodeURIComponent(id)); } catch (e) {
+      $('#tTitle').textContent = 'Conversation not found'; $('#tWa').hidden = true;
+      $('#transcript').innerHTML = '<div class="empty">This conversation does not exist or was removed.</div>';
+      return problem(e);
+    }
+    const c = d.conversation;
+    $('#tTitle').textContent = (c.contact_name ? c.contact_name + ' · ' : '') + (c.contact ? phone(c.contact) : 'Website visitor');
+    const waBtn = $('#tWa'); waBtn.hidden = !c.contact; if (c.contact) waBtn.href = 'https://wa.me/' + c.contact;
+    const t = $('#transcript');
+    t.innerHTML = d.messages.map((m) => `<div class="b ${m.role}${/[؀-ۿ]/.test(m.text) ? ' ur" dir="rtl" lang="ur' : ''}">${waFmt(m.text)}<time>${m.role === 'user' ? 'Customer' : 'Sara'} · ${esc(fmt(m.at))}</time></div>`).join('') || '<div class="empty">No messages.</div>';
+    t.scrollTop = t.scrollHeight;
+  }
+
+  /* ---------- staff numbers (shared by Business info and the admin form) ---------- */
+  function staffBox(host, numbers) {
+    host.innerHTML = `<div class="staff"></div><button class="btn add small" type="button">+ Add number</button><p class="hint" hidden>That is the most: 5 numbers.</p>`;
+    const list = $('.staff', host), add = $('button.add', host), full = $('.hint', host);
+    const sync = () => {
+      const n = $$('.one', list).length;
+      add.hidden = n >= 5; full.hidden = n < 5;
+      $$('.one', list).forEach((row, i) => { $('input', row).setAttribute('aria-label', 'Staff WhatsApp number ' + (i + 1)); $('.rm', row).setAttribute('aria-label', 'Remove number ' + (i + 1)); });
+    };
+    const addRow = (v, focus) => {
+      const row = document.createElement('div'); row.className = 'one';
+      row.innerHTML = `<input class="t" inputmode="tel" autocomplete="off" placeholder="03XX XXXXXXX"><button class="rm" type="button">${X_ICON}</button>`;
+      $('input', row).value = local(v);
+      $('input', row).addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
+      $('.rm', row).addEventListener('click', () => { row.remove(); if (!$$('.one', list).length) addRow(''); sync(); add.focus(); });
+      list.append(row); sync();
+      if (focus) $('input', row).focus();
+    };
+    (numbers && numbers.length ? numbers : ['']).slice(0, 5).forEach((n) => addRow(n));
+    add.addEventListener('click', () => addRow('', true));
+    return {
+      values: () => $$('input', list).map((i) => i.value.trim()).filter(Boolean),
+      mark: (index) => { const ins = $$('input', list).filter((i) => i.value.trim()); if (ins[index]) { ins[index].setAttribute('aria-invalid', 'true'); ins[index].focus(); } },
+    };
+  }
+
+  /* ---------- business info ---------- */
+  let INFO = null, staffInfo = null;
+  async function loadInfo() {
+    const msg = $('#infoMsg'); msg.className = ''; msg.textContent = '';
+    let d;
+    try { d = await api('/api/dash/settings'); } catch (e) { return problem(e); }
+    INFO = d;
+    const secs = d.schema.map((sec, i) => ({ ...sec, id: 'sec-' + i }));
+    $('#infoSecs').innerHTML = secs.map((sec) => {
+      const solo = sec.fields.length === 1 && sec.fields[0].label === sec.title; // the title already names the box
+      const note = sec.fields.some((f) => f.key === 'other') && d.legacy ? '<p class="note">This is the earlier text Sara has been using. Sara keeps using it; you can move details into the boxes above whenever you like.</p>' : '';
+      return `<div class="card isec" id="${sec.id}"><h3>${esc(sec.title)}</h3>${sec.hint ? `<p class="hint">${esc(sec.hint)}</p>` : ''}${note}<div class="fields">${sec.fields.map((f) => fieldHtml(f, d.info[f.key], solo)).join('')}</div></div>`;
+    }).join('');
+    $('#sec-greeting').hidden = !d.client;
+    if (d.client) { $('#sIntro').value = d.intro || ''; ['#sQ1', '#sQ2', '#sQ3'].forEach((s, i) => { $(s).value = (d.quick || [])[i] || ''; }); }
+    staffInfo = staffBox($('[data-staff=info]'), d.staff);
+    $('#toc').innerHTML = [...secs.map((s) => [s.id, s.title]), ...(d.client ? [['sec-greeting', 'Greeting']] : []), ['sec-alerts', 'Team alerts']].map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('');
+    $$('.rowsfield').forEach((el) => wireRows(el, d.schema.flatMap((s) => s.fields).find((f) => f.key === el.dataset.key), d.info[el.dataset.key]));
+    $('#infoReset').hidden = d.client || !d.customised;
+    if (d.updatedAt) { msg.textContent = 'Last saved ' + fmt(d.updatedAt); }
+  }
+  // Section links scroll in place; they do not change the page address.
+  $('#toc').addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    e.preventDefault();
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (t) { t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const f = t.querySelector('input, textarea'); if (f) f.focus({ preventScroll: true }); }
+  });
+  function fieldHtml(f, v, solo) {
+    const id = 'i-' + f.key;
+    const lab = `<label class="f${solo ? ' sr' : ''}" for="${id}">${esc(f.label)}</label>`;
+    if (f.kind === 'rows') return `<div class="rowsfield" data-key="${f.key}"><span class="f">${esc(f.label)}</span><div class="rlist"></div><button class="btn add small" type="button">+ ${esc(f.add || 'Add')}</button></div>`;
+    if (f.kind === 'area') return `<div class="wide">${lab}<textarea class="t" id="${id}" data-k="${f.key}" rows="${f.big ? 9 : 3}" placeholder="${esc(f.ph || '')}">${esc(v || '')}</textarea></div>`;
+    return `<div>${lab}<input class="t" id="${id}" data-k="${f.key}" value="${esc(v || '')}" placeholder="${esc(f.ph || '')}"></div>`;
+  }
+  function wireRows(el, f, rows) {
+    const list = $('.rlist', el), add = $('button.add', el);
+    const span = f.cols.reduce((n, c) => n + (c.wide ? 2 : 1), 0);
+    const sync = () => {
+      const items = $$('.ritem', list);
+      add.hidden = items.length >= f.max;
+      items.forEach((it, i) => $('.rm', it).setAttribute('aria-label', `Remove ${f.label.toLowerCase()} ${i + 1}`));
+    };
+    const addRow = (r, focus) => {
+      const it = document.createElement('div'); it.className = 'ritem'; it.style.setProperty('--cols', Math.min(span, 4));
+      const uid = Math.random().toString(36).slice(2, 8);
+      it.innerHTML = f.cols.map((c) => `<div class="${c.wide && span <= 4 ? 'wide' : ''}"><label for="${uid}-${c.key}">${esc(c.label)}</label><input class="t" id="${uid}-${c.key}" data-c="${c.key}" placeholder="${esc(c.ph || '')}"></div>`).join('') + `<button class="rm" type="button">${X_ICON}</button>`;
+      f.cols.forEach((c) => { $(`[data-c="${c.key}"]`, it).value = (r && r[c.key]) || ''; });
+      $('.rm', it).addEventListener('click', () => { it.remove(); if (!$$('.ritem', list).length) addRow(null); sync(); add.focus(); });
+      list.append(it); sync();
+      if (focus) $('input', it).focus();
+    };
+    (rows && rows.length ? rows : [null]).forEach((r) => addRow(r));
+    add.addEventListener('click', () => addRow(null, true));
+  }
+  function collectInfo() {
+    const info = {};
+    $$('#infoSecs [data-k]').forEach((el) => { info[el.dataset.k] = el.value; });
+    $$('#infoSecs .rowsfield').forEach((el) => {
+      info[el.dataset.key] = $$('.ritem', el).map((it) => Object.fromEntries($$('[data-c]', it).map((i) => [i.dataset.c, i.value.trim()]))).filter((r) => Object.values(r).some(Boolean));
+    });
+    return info;
+  }
+  $('#infoForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = $('#infoMsg'); out.className = ''; out.textContent = 'Saving…';
+    const btn = $('#infoSave'); btn.disabled = true;
+    try {
+      const body = { info: collectInfo(), staff: staffInfo.values() };
+      if (INFO.client) { body.intro = $('#sIntro').value; body.quick = ['#sQ1', '#sQ2', '#sQ3'].map((s) => $(s).value.trim()).filter(Boolean); }
+      await api('/api/dash/settings', { method: 'POST', body });
+      out.className = 'ok'; out.textContent = 'Saved. Sara uses this from now on.';
+      $('#infoReset').hidden = INFO.client;
+    } catch (err) {
+      const d = err.data || {};
+      out.className = 'err';
+      if (d.error === 'staff_number') { staffInfo.mark(d.index); out.textContent = 'Check the highlighted number. Write it like 0300 1234567.'; }
+      else out.textContent = { staff_too_many: 'Up to 5 alert numbers.', info_empty: 'Fill in at least one box before saving.', info_long: 'This is too long for Sara. Shorten "Other information".' }[d.error] || 'Could not save. Try again.';
+    }
+    btn.disabled = false;
+  });
+  $('#infoReset').addEventListener('click', async () => {
+    const ok = await ask({ title: 'Restore the original info?', body: 'Your changes to this sample are removed and Sara goes back to the original text.', ok: 'Restore' });
+    if (!ok) return;
+    try { await api('/api/dash/settings', { method: 'POST', body: { reset: true } }); } catch (err) { return problem(err); }
+    await loadInfo(); $('#infoMsg').className = 'ok'; $('#infoMsg').textContent = 'Original restored.';
+  });
+
+  /* ---------- businesses (admin) ---------- */
+  let TYPES = [], BIZ = [], staffBiz = null;
+  const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '').replace(/^[0-9]+/, '').slice(0, 30);
+  async function loadTypes() {
+    if (TYPES.length) return;
+    TYPES = (await api('/api/dash/types')).types;
+    $('#bType').innerHTML = TYPES.map((t) => `<option value="${t.id}">${esc(t.label)}</option>`).join('');
+  }
+  async function loadBizList() {
+    const d = await api('/api/dash/businesses');
+    BIZ = d.items; S.origin = d.origin;
+  }
+  async function showBusinesses(sub) {
+    const [id, action] = sub;
+    const view = id === 'new' ? 'form' : id && action === 'edit' ? 'form' : id && action === 'setup' ? 'setup' : 'list';
+    $('#addBiz').href = href('businesses', 'new');
+    try { await loadTypes(); await loadBizList(); } catch (e) { return problem(e); }
+    // Show the page only once its data is in, so it never flashes old content.
+    $('#bizListView').hidden = view !== 'list';
+    $('#bizFormView').hidden = view !== 'form';
+    $('#bizSetupView').hidden = view !== 'setup';
+    const b = id && id !== 'new' ? BIZ.find((x) => x.id === id) : null;
+    if (id && id !== 'new' && !b) { $('#bizListView').hidden = false; $('#bizFormView').hidden = true; $('#bizSetupView').hidden = true; }
+    if (view === 'list' || (id && id !== 'new' && !b)) return renderBizList();
+    if (view === 'form') return openForm(b);
+    showSetup(b);
+  }
+  function renderBizList() {
+    const typeLabel = (t) => (TYPES.find((x) => x.id === t) || {}).label || t;
+    $('#bizList').innerHTML = BIZ.length ? BIZ.map((b) => {
+      const w = waText(b.whatsapp, true);
+      return `<div class="bizrow">
+        <div class="nm"><span class="sw" style="background:${esc(b.accent || '#0B7A75')}"></span>${esc(b.name)} <span class="pill ${b.status}">${b.status === 'active' ? 'Active' : 'Paused'}</span></div>
+        <div class="stats">${esc(typeLabel(b.type))} · <span class="state-dot" data-state="${esc(b.whatsapp.state)}"></span>${esc(w.short)}${b.hasInfo ? '' : ' · <strong>Business info not filled in</strong>'}</div>
+        <div class="stats">Last 30 days: ${b.chats30} people, ${b.messages30} messages · ${b.waiting} waiting for the team</div>
+        <div class="acts">
+          <a class="btn small" data-nav href="${esc(href('overview', '', { b: b.id }))}">Open dashboard</a>
+          <a class="btn ghost small" data-nav href="${esc(href('info', '', { b: b.id }))}">Business info</a>
+          <a class="btn ghost small" data-nav href="${esc(href('businesses', b.id + '/edit'))}">Edit</a>
+          <a class="btn ghost small" data-nav href="${esc(href('businesses', b.id + '/setup'))}">Key and website code</a>
+          <button class="btn ghost small" type="button" data-bstatus="${b.id}" data-to="${b.status === 'active' ? 'paused' : 'active'}">${b.status === 'active' ? 'Pause' : 'Turn back on'}</button>
+        </div></div>`;
+    }).join('') : '<div class="empty">No businesses yet. Press "Add business" to set up the first one.</div>';
+  }
+  function placeholders(typeId) {
+    const t = TYPES.find((x) => x.id === typeId); if (!t) return;
+    $('#bNoun').placeholder = t.bookingNoun;
+    ['#bQ1', '#bQ2', '#bQ3'].forEach((s, i) => { $(s).placeholder = t.quick[i] || ''; });
+    $('#bIntro').placeholder = t.intro.replace('{name}', $('#bName').value || 'Business name');
+  }
+  let editing = null, lastSubscribe = null;
+  function openForm(b) {
+    editing = b ? b.id : null;
+    $('#bizFormTitle').textContent = b ? 'Edit ' + b.name : 'Add a business';
+    $('#bErr').textContent = '';
+    $('#bName').value = b ? b.name : '';
+    $('#bId').value = b ? b.id : '';
+    $('#bId').disabled = Boolean(b);
+    $('#bType').value = b ? b.type : TYPES[0].id;
+    $('#bNoun').value = b ? b.bookingNoun || '' : '';
+    $('#bConfirm').checked = b ? b.confirm : true;
+    $('#bIntro').value = b ? b.intro : '';
+    ['#bQ1', '#bQ2', '#bQ3'].forEach((s, i) => { $(s).value = b ? (b.quick[i] || '') : ''; });
+    staffBiz = staffBox($('[data-staff=biz]'), b ? b.staff : []);
+    $('#bPhone').value = b ? b.waPhoneId : '';
+    $('#bWaba').value = b ? b.wabaId || '' : '';
+    $('#bToken').value = ''; $('#bSecret').value = ''; $('#bTokenClear').checked = false; $('#bSecretClear').checked = false;
+    $('#bOwn').checked = Boolean(b && (b.waTokenSet || b.wabaId));
+    $('#bTokenClearRow').hidden = !(b && b.waTokenSet); $('#bSecretClearRow').hidden = !(b && b.waSecretSet);
+    $('#bToken').placeholder = b && b.waTokenSet ? 'Saved. Leave empty to keep it' : 'EAA…';
+    $('#bSecret').placeholder = b && b.waSecretSet ? 'Saved. Leave empty to keep it' : '32 letters and numbers';
+    ownToggle();
+    $('#bAccent').value = b && b.accent ? b.accent : '#0B7A75';
+    placeholders($('#bType').value);
+    document.title = (b ? 'Edit ' + b.name : 'Add a business') + ' · Sara admin';
+    $('#bName').focus();
+  }
+  function showSetup(b) {
+    const origin = S.origin || location.origin;
+    $('#doneName').textContent = b.name;
+    $('#doneDash').textContent = origin + BASE;
+    $('#doneKey').textContent = b.key;
+    $('#doneSnippet').textContent = `<script src="${origin}/widget.js" data-business="${b.id}" async></` + 'script>';
+    $('#doneChat').textContent = origin + '/chat/' + b.id;
+    const dm = $('#doneDemo'); dm.href = origin + '/?demo=' + b.id; dm.textContent = origin + '/?demo=' + b.id;
+    $('#doneInfo').href = href('info', '', { b: b.id });
+    $('#doneInfo').textContent = b.hasInfo ? 'Business info' : 'Fill in business info';
+    $('#doneEdit').href = href('businesses', b.id + '/edit');
+    document.title = b.name + ' · Key and website code · Sara admin';
+    const sub = $('#doneSub');
+    sub.hidden = !lastSubscribe;
+    if (lastSubscribe) { sub.className = 'note' + (lastSubscribe === 'ok' ? '' : ' bad'); sub.textContent = lastSubscribe === 'ok' ? 'WhatsApp connected to Sara: messages to this number now reach Sara.' : 'Could not connect WhatsApp to Sara: ' + lastSubscribe; }
+    lastSubscribe = null;
+  }
+  function ownToggle() { $$('[data-own]').forEach((el) => { el.hidden = !$('#bOwn').checked; }); }
+  $('#bOwn').addEventListener('change', ownToggle);
+  $('#bType').addEventListener('change', (e) => placeholders(e.target.value));
+  $('#bName').addEventListener('input', () => { if (!editing) $('#bId').value = slugify($('#bName').value); placeholders($('#bType').value); });
+  $('#bizForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#bErr'); err.textContent = '';
+    const body = {
+      existing: Boolean(editing), id: editing || $('#bId').value.trim(), name: $('#bName').value.trim(), type: $('#bType').value,
+      bookingNoun: $('#bNoun').value.trim(), confirm: $('#bConfirm').checked, intro: $('#bIntro').value.trim(),
+      quick: ['#bQ1', '#bQ2', '#bQ3'].map((s) => $(s).value.trim() || $(s).placeholder).filter(Boolean),
+      staff: staffBiz.values(), waPhoneId: $('#bPhone').value.trim(), accent: $('#bAccent').value,
+      wabaId: $('#bWaba').value.trim(),
+    };
+    if ($('#bOwn').checked) {
+      body.waToken = $('#bToken').value.trim(); body.waAppSecret = $('#bSecret').value.trim();
+      body.clearWaToken = $('#bTokenClear').checked; body.clearWaAppSecret = $('#bSecretClear').checked;
+    } else { body.clearWaToken = true; body.clearWaAppSecret = true; body.wabaId = ''; }
+    const labels = { id: 'Link name: small letters and numbers, 3 to 30, starting with a letter.', name: 'Business name is needed.', type: 'Pick a type.', staff: 'Check the alert numbers: write them like 0300 1234567, up to 5.', waPhoneId: 'WhatsApp phone number ID is only digits.', wabaId: 'WhatsApp Business Account ID is only digits.', waToken: 'That access token does not look right. Copy it again from Meta.', waAppSecret: 'The app secret is 32 letters and numbers.' };
+    $('#bSave').disabled = true;
+    try {
+      const r = await api('/api/dash/businesses', { method: 'POST', body });
+      S.me = await api('/api/dash/me'); refreshPicker();
+      lastSubscribe = r.subscribe;
+      go(href('businesses', r.id + '/setup'));
+    } catch (ex) {
+      const d = ex.data || {};
+      err.textContent = d.error === 'id_taken' ? 'That link name is already used. Try another.' : d.error === 'phone_taken' ? 'That WhatsApp number is already connected to another business.' : (d.fields || []).map((f) => labels[f]).filter(Boolean).join(' ') || 'Could not save. Try again.';
+    }
+    $('#bSave').disabled = false;
+  });
+  $('#bizList').addEventListener('click', async (e) => {
+    const t = e.target.closest('button[data-bstatus]'); if (!t) return;
+    const b = BIZ.find((x) => x.id === t.dataset.bstatus);
+    if (t.dataset.to === 'paused') {
+      const ok = await ask({ title: 'Pause ' + b.name + '?', body: 'Sara stops answering on their WhatsApp and website until you turn it back on. Their chats and requests are kept.', ok: 'Pause', danger: true });
+      if (!ok) return;
+    }
+    t.disabled = true;
+    try { await api('/api/dash/businesses/status', { method: 'POST', body: { id: b.id, status: t.dataset.to } }); } catch (ex) { problem(ex); }
+    S.me = await api('/api/dash/me'); refreshPicker();
+    await loadBizList(); renderBizList();
+  });
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copyfrom]'); if (!b) return;
+    try { await navigator.clipboard.writeText($('#' + b.dataset.copyfrom).textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  });
+
+  /* ---------- export ---------- */
+  $$('[data-export]').forEach((b) => b.addEventListener('click', async () => {
+    const res = await api('/api/dash/export?type=' + b.dataset.export, { raw: true });
+    if (!res.ok) return problem(new Error('export'));
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = S.persona + '-' + b.dataset.export + '.csv';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }));
+
+  function problem(e) {
+    if (e && e.status === 401) { store.set('sara_key', null); location.reload(); return; }
+    console.warn('Dashboard request failed', e && e.message);
+  }
+
+  // Old links: /dashboard?persona=x and /dashboard?demo=x keep working.
+  if (location.pathname.replace(/\/+$/, '') === BASE) {
+    const q = new URLSearchParams(location.search);
+    const b = q.get('b') || q.get('persona');
+    history.replaceState(null, '', BASE + '/overview' + (demo ? '?demo=' + encodeURIComponent(demo) : b ? '?b=' + encodeURIComponent(b) : ''));
+  }
+  if (demo || S.key) start(); else $('#login').hidden = false;
+})();
+</script>
+</body>
+</html>

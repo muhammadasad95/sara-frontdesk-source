@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Sara, an AI front desk for clinics, schools and property</title>
+<meta name="description" content="Chat with a sample dental clinic, school or estate agency. Sara answers fees and timings and books appointments on WhatsApp, in English and Roman Urdu.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:title" content="Sara, an AI front desk for clinics, schools and property">
+<meta property="og:description" content="Chat with a sample dental clinic, school or estate agency. Sara answers fees and timings and books appointments on WhatsApp, in English and Roman Urdu.">
+<meta property="og:image" content="__ORIGIN__/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2233'/%3E%3Cpath d='M18 20h28a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H32l-10 8v-8h-4a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0F2233;
+    --ink-soft: #4A5B6B;
+    --page: #EDF1F4;
+    --card: #FFFFFF;
+    --line: #D5DDE4;
+    --accent: #0B7A75;
+    --on-accent: #FFFFFF;
+    --tint: #DDF1EE;
+    --rule: #C9DCEB;
+    --margin: #E0685F;
+    --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+  }
+  body[data-persona="school"] {
+    --accent: #1F4BB8;
+    --tint: #E1E9FB;
+  }
+  body[data-persona="albadar"] {
+    --accent: #0E6B5C;
+    --tint: #DDEFEA;
+  }
+  body[data-single] .switch { display: none; }
+  body[data-persona="realestate"] {
+    --accent: #9A4A12;
+    --tint: #F6E7DA;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--page);
+    -webkit-text-size-adjust: 100%;
+  }
+  button, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    padding: 14px 20px 12px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+  .brand h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 0;
+  }
+  .brand p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .switch {
+    display: inline-flex;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .switch button {
+    border: 0;
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    min-height: 40px;
+  }
+  .switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+  /* Pin each part to its row: the tabs row is hidden on desktop, and the chat must still get the stretchy row. */
+  .top { grid-row: 1; }
+  .tabs { grid-row: 2; display: none; }
+  .main { grid-row: 3; }
+
+  /* Layout */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 0 20px 20px;
+    min-height: 0;
+  }
+
+  /* Chat */
+  .chat {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .avatar {
+    flex: none;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    display: grid; place-items: center;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .chat-head h2 { font-size: 1.02rem; font-weight: 600; margin: 0; line-height: 1.2; }
+  .chat-head p { margin: 2px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+  .chat-head .restart {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    min-height: 36px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .thread {
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15, 34, 51, 0.055) 1px, transparent 0) 0 0 / 18px 18px,
+      #F7F9FB;
+  }
+  .thread > * { flex: none; }
+  .msg {
+    max-width: min(82%, 520px);
+    padding: 9px 13px;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .msg.user { align-self: flex-end; background: var(--tint); border-bottom-right-radius: 6px; }
+  .msg.ur { font-family: var(--urdu); line-height: 2.15; font-size: 1.02rem; }
+  .msg a { color: var(--accent); font-weight: 600; }
+  .note {
+    align-self: center;
+    max-width: 92%;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 6px 12px;
+  }
+  .note button { border: 0; background: none; padding: 0 0 0 4px; color: var(--accent); font-weight: 600; text-decoration: underline; }
+  .pin {
+    align-self: flex-start;
+    width: min(82%, 320px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    border-bottom-left-radius: 6px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .pin .map {
+    height: 96px;
+    background:
+      linear-gradient(90deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%),
+      linear-gradient(0deg, transparent 40%, #fff 40%, #fff 48%, transparent 48%),
+      linear-gradient(115deg, transparent 62%, #fff 62%, #fff 66%, transparent 66%),
+      var(--tint);
+    display: grid; place-items: center;
+  }
+  .pin .map svg { width: 34px; height: 34px; fill: var(--accent); }
+  .pin .info { padding: 9px 13px 11px; font-size: 0.92rem; }
+  .pin .info strong { display: block; }
+  .pin .info a { color: var(--accent); font-weight: 600; }
+  .typing { align-self: flex-start; display: inline-flex; gap: 5px; padding: 13px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; border-bottom-left-radius: 6px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-soft); opacity: 0.35; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: 0.2s; }
+  .typing i:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 0.95; } }
+
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 16px 0; background: #F7F9FB; }
+  .quick:empty { display: none; }
+  .quick button {
+    border: 1.5px solid var(--accent);
+    background: var(--card);
+    color: var(--accent);
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 8px 14px;
+    min-height: 40px;
+  }
+  .composer {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px 16px 14px;
+    background: #F7F9FB;
+  }
+  .composer textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 11px 16px;
+    max-height: 132px;
+    min-height: 46px;
+    background: var(--card);
+    line-height: 1.4;
+  }
+  .composer button {
+    flex: none;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0 20px;
+    height: 46px;
+  }
+  .composer button:disabled { opacity: 0.5; cursor: default; }
+
+  /* Front desk register */
+  .desk { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; padding-bottom: 4px; }
+  .register {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px 22px 22px 6px;
+    position: relative;
+    padding: 18px 20px 16px 58px;
+  }
+  .register::before { /* the red margin line of a ruled register page */
+    content: "";
+    position: absolute;
+    left: 42px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--margin);
+    opacity: 0.55;
+  }
+  .register::after { /* punched holes */
+    content: "";
+    position: absolute;
+    left: 15px; top: 26px; bottom: 26px;
+    width: 12px;
+    background: radial-gradient(circle, var(--page) 5.5px, transparent 6px) center top / 12px 64px repeat-y;
+  }
+  .register h2 { font-family: var(--display); font-weight: 700; font-size: 1.4rem; letter-spacing: -0.015em; margin: 0; line-height: 1.15; }
+  .register .sub { margin: 4px 0 12px; color: var(--ink-soft); font-size: 0.93rem; }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--rule); }
+  .rows li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-bottom: 1.5px solid var(--rule);
+    min-height: 62px;
+    align-content: center;
+  }
+  .rows li.blank { min-height: 44px; padding: 0; }
+  .rows .who { font-weight: 600; }
+  .rows .when { font-weight: 600; color: var(--accent); text-align: right; }
+  .rows .for { grid-column: 1 / -1; color: var(--ink-soft); font-size: 0.93rem; }
+  .rows .tag { grid-column: 1 / -1; font-size: 0.82rem; color: var(--ink-soft); }
+  .rows li.new { animation: ink 1.4s ease-out; }
+  @keyframes ink { from { background: var(--tint); } to { background: transparent; } }
+  .rows li.handover .when { color: var(--margin); }
+  .empty { margin: 12px 0 2px; color: var(--ink-soft); font-size: 0.93rem; }
+
+  .pitch {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 22px;
+    padding: 20px 22px;
+  }
+  .pitch h2 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.015em; margin: 0 0 6px; line-height: 1.2; }
+  .pitch p { margin: 0 0 14px; color: #C9D5DF; font-size: 0.95rem; }
+  .pitch a {
+    display: inline-block;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 11px 18px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pitch a#dash { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+  .small { font-size: 0.82rem; color: var(--ink-soft); margin: 0; padding: 0 4px; }
+
+  @media (max-width: 860px) {
+    .top { padding: 10px 14px 8px; }
+    .brand h1 { font-size: 1.45rem; }
+    .brand p { display: none; }
+    .switch button { padding: 8px 11px; font-size: 0.9rem; }
+    .top { justify-content: space-between; }
+    .tabs { display: flex; gap: 8px; padding: 0 14px 8px; }
+    .tabs button {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      min-height: 42px;
+    }
+    .tabs button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+    .tabs .count { display: inline-block; min-width: 22px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.82rem; }
+    .tabs .count:empty { display: none; }
+    .main { grid-template-columns: minmax(0, 1fr); padding: 0 0 0; gap: 0; }
+    .chat { border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; }
+    .desk { padding: 4px 14px 18px; }
+    body[data-view="chat"] .desk { display: none; }
+    body[data-view="desk"] .chat { display: none; }
+    .msg { max-width: 86%; }
+    .wide { display: none; }
+    .pitch a { display: block; text-align: center; border-radius: 18px; }
+    .cta-row a { flex: 1 1 100%; }
+  }
+  /* Chat-only mode, used inside a business's own website */
+  body[data-embed] { background: var(--card); }
+  body[data-embed] .app { max-width: none; grid-template-rows: minmax(0, 1fr); }
+  body[data-embed] .top, body[data-embed] .tabs, body[data-embed] .desk, body[data-embed] .chat-head { display: none; }
+  body[data-embed] .main { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; grid-row: 1; }
+  body[data-embed] .chat { border: 0; border-radius: 0; display: grid !important; grid-template-rows: minmax(0, 1fr) auto auto; }
+  body[data-embed] .quick { align-items: flex-start; }
+  body[data-embed] .thread { padding-top: 14px; }
+  body[data-embed] .msg { max-width: 88%; }
+  @media (prefers-reduced-motion: reduce) {
+    .typing i, .rows li.new { animation: none; }
+    .typing i { opacity: 0.6; }
+  }
+</style>
+</head>
+<body data-persona="clinic" data-view="chat">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Sara</h1>
+      <p>AI front desk demo by <span data-owner>Muhammad Asad</span></p>
+    </div>
+    <div class="switch" role="group" aria-label="Sample business">
+      <button type="button" data-persona-btn="clinic" aria-pressed="true">Dental clinic</button>
+      <button type="button" data-persona-btn="school" aria-pressed="false">School</button>
+      <button type="button" data-persona-btn="realestate" aria-pressed="false">Real estate</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="View">
+    <button type="button" data-view-btn="chat" aria-pressed="true">Chat</button>
+    <button type="button" data-view-btn="desk" aria-pressed="false">Front desk<span class="count" id="count"></span></button>
+  </nav>
+
+  <main class="main">
+    <section class="chat" aria-label="Chat with Sara">
+      <div class="chat-head">
+        <div class="avatar" aria-hidden="true">S</div>
+        <div>
+          <h2 id="biz">Smile Point Dental Clinic</h2>
+          <p>Sara, AI assistant<span class="wide">. Answers from this clinic's own fact sheet.</span></p>
+        </div>
+        <button type="button" class="restart" id="restart">Start over</button>
+      </div>
+      <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Messages" tabindex="0"></div>
+      <div class="quick" id="quick"></div>
+      <form class="composer" id="form">
+        <label for="input" class="visually-hidden">Message</label>
+        <textarea id="input" rows="1" maxlength="600" placeholder="Type a message" autocomplete="off" enterkeyhint="send"></textarea>
+        <button type="submit" id="send">Send</button>
+      </form>
+    </section>
+
+    <aside class="desk" aria-label="Front desk">
+      <section class="register">
+        <h2>Front desk register</h2>
+        <p class="sub" id="deskSub">What the clinic's staff see. Sara fills this in while she chats.</p>
+        <ul class="rows" id="rows" aria-live="polite"></ul>
+        <p class="empty" id="empty">Nothing booked yet. Ask Sara for an appointment and watch this page.</p>
+      </section>
+      <section class="pitch">
+        <h2 id="pitchTitle">Put Sara on your clinic's WhatsApp number</h2>
+        <p id="pitchText">She learns your own fees, timings and treatments, answers patients day and night, and sends every booking to your front desk.</p>
+        <div class="cta-row">
+          <a id="dash" href="/dashboard?demo=clinic" target="_blank" rel="noopener">Open the dashboard</a>
+          <a id="cta" href="#" target="_blank" rel="noopener">Message Muhammad Asad on WhatsApp</a>
+        </div>
+      </section>
+      <p class="small" id="note">Smile Point Dental Clinic, Crescent Grammar School and Skyline Estate &amp; Builders are sample businesses. Their fees, listings, staff and addresses are examples for this demo.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  const thread = $('#thread'), quick = $('#quick'), form = $('#form'), input = $('#input'), sendBtn = $('#send');
+  const rows = $('#rows'), empty = $('#empty'), count = $('#count');
+
+  const COPY = {
+    clinic: {
+      deskSub: "What the clinic's staff see. Sara fills this in while she chats.",
+      empty: 'Nothing booked yet. Ask Sara for an appointment and watch this page.',
+      pitchTitle: "Put Sara on your clinic's WhatsApp number",
+      pitchText: 'She learns your own fees, timings and treatments, answers patients day and night, and sends every booking to your front desk. Every chat is saved in your own dashboard.',
+      ask: "Assalam-o-Alaikum, I tried the Sara demo and want it for my clinic's WhatsApp.",
+      first: 'You are the patient. Ask about fees, or book an appointment.',
+    },
+    school: {
+      deskSub: "What the school's office sees. Sara fills this in while she chats.",
+      empty: 'No visits booked yet. Ask Sara for a campus visit and watch this page.',
+      pitchTitle: "Put Sara on your school's WhatsApp number",
+      pitchText: 'She learns your own fee structure, classes and admission steps, answers parents day and night, and sends every enquiry to your office.',
+      ask: "Assalam-o-Alaikum, I tried the Sara demo and want it for my school's WhatsApp.",
+      first: 'You are the parent. Ask about admissions, or book a campus visit.',
+    },
+    realestate: {
+      deskSub: "What the agency's agents see. Sara fills this in while she chats.",
+      empty: 'No viewings booked yet. Ask Sara about a property and book a viewing.',
+      pitchTitle: "Put Sara on your agency's WhatsApp number",
+      pitchText: 'She learns your own listings, prices and payment plans, answers buyers and tenants day and night, and sends every viewing to your agents.',
+      ask: "Assalam-o-Alaikum, I tried the Sara demo and want it for my real estate agency's WhatsApp.",
+      first: 'You are the buyer or tenant. Ask about properties, or book a viewing.',
+    },
+    albadar: {
+      deskSub: "What Al-Badar's admissions office sees. Sara fills this in while she chats.",
+      empty: 'No visit requests yet. Ask Sara about a campus and request a visit.',
+      pitchTitle: "Sara on Al-Badar's admissions WhatsApp",
+      pitchText: 'Once connected to 0339 2522327, parents get answers like these day and night, and every visit request reaches the admissions office.',
+      ask: "Assalam-o-Alaikum, I tried Sara for Al-Badar School and would like to discuss it.",
+      first: 'You are a parent. Ask about a campus, Hifz, or request a visit.',
+      note: "Preview by Muhammad Asad, built from Al-Badar School's public listings (Google Maps and Facebook). Fees and timings are not included yet: Sara passes those questions to the office.",
+    },
+  };
+
+  // A random id for this browser, so the visitor can open the dashboard and see their own test chats.
+  const sid = (() => {
+    const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+    try { let v = localStorage.getItem('sara_sid'); if (!/^[a-z0-9]{16,40}$/.test(v || '')) { v = make(); localStorage.setItem('sara_sid', v); } return v; } catch { return make(); }
+  })();
+  const pathBiz = (location.pathname.match(/^\/chat\/([a-z]+)\/?$/) || [])[1];
+  let inFrame = false;
+  try { inFrame = window.self !== window.top; } catch { inFrame = true; }
+  const embed = Boolean(pathBiz) || inFrame;
+  if (embed) { document.body.dataset.embed = ''; document.body.dataset.single = ''; document.body.dataset.view = 'chat'; }
+  const state = { personas: {}, owner: { name: 'Muhammad Asad', wa: '' }, pid: 'clinic', busy: false, threads: {} };
+  const current = () => state.threads[state.pid];
+
+  /* ---------- rendering ---------- */
+  const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function rich(text) {
+    return escapeHtml(text)
+      .replace(/(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<strong>$2</strong>')
+      .replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
+      .replace(/\n/g, '<br>');
+  }
+  const isUrdu = (s) => /[؀-ۿ]/.test(s);
+
+  function bubble(item) {
+    let el;
+    if (item.kind === 'note') {
+      el = document.createElement('div');
+      el.className = 'note';
+      el.textContent = item.text;
+      if (item.action) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = item.action;
+        b.addEventListener('click', () => setView('desk'));
+        el.append(' ', b);
+      }
+    } else if (item.kind === 'pin') {
+      el = document.createElement('div');
+      el.className = 'pin';
+      const q = encodeURIComponent(item.loc.latitude + ',' + item.loc.longitude);
+      el.innerHTML = '<div class="map" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></div>'
+        + '<div class="info"><strong>' + escapeHtml(item.loc.name) + '</strong>' + escapeHtml(item.loc.address)
+        + '<br><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Open in Maps</a></div>';
+    } else {
+      el = document.createElement('div');
+      el.className = 'msg ' + (item.role === 'user' ? 'user' : 'bot');
+      if (isUrdu(item.text)) { el.classList.add('ur'); el.dir = 'rtl'; el.lang = 'ur'; }
+      el.innerHTML = '<span class="visually-hidden">' + (item.role === 'user' ? 'You: ' : 'Sara: ') + '</span>' + rich(item.text);
+    }
+    return el;
+  }
+
+  function scrollDown() { thread.scrollTop = thread.scrollHeight; }
+
+  function renderThread() {
+    thread.textContent = '';
+    for (const item of current().items) thread.append(bubble(item));
+    renderQuick();
+    scrollDown();
+  }
+
+  function renderQuick() {
+    quick.textContent = '';
+    const t = current();
+    if (t.sent || state.busy) return;
+    for (const title of state.personas[state.pid].quick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = title;
+      b.addEventListener('click', () => send(title));
+      quick.append(b);
+    }
+  }
+
+  function renderDesk() {
+    const t = current();
+    rows.textContent = '';
+    for (const e of t.desk) {
+      const li = document.createElement('li');
+      if (e.type === 'handover') li.classList.add('handover');
+      if (e.fresh) { li.classList.add('new'); e.fresh = false; }
+      const who = document.createElement('span'); who.className = 'who'; who.textContent = e.who;
+      const when = document.createElement('span'); when.className = 'when'; when.textContent = e.when;
+      const what = document.createElement('span'); what.className = 'for'; what.textContent = e.what;
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = e.tag;
+      li.append(who, when, what, tag);
+      rows.append(li);
+    }
+    for (let i = t.desk.length; i < 3; i++) {
+      const li = document.createElement('li');
+      li.className = 'blank';
+      li.setAttribute('aria-hidden', 'true');
+      rows.append(li);
+    }
+    empty.hidden = t.desk.length > 0;
+    count.textContent = t.desk.length ? String(t.desk.length) : '';
+  }
+
+  function add(item) {
+    current().items.push(item);
+    thread.append(bubble(item));
+    scrollDown();
+  }
+
+  function setTyping(on) {
+    const old = thread.querySelector('.typing');
+    if (old) old.remove();
+    if (on) {
+      const el = document.createElement('div');
+      el.className = 'typing';
+      el.setAttribute('aria-label', 'Sara is typing');
+      el.innerHTML = '<i></i><i></i><i></i>';
+      thread.append(el);
+      scrollDown();
+    }
+  }
+
+  /* ---------- state ---------- */
+  // Wording for businesses created in the dashboard (the built-in samples have their own above).
+  function copyFor(pid) {
+    if (COPY[pid]) return COPY[pid];
+    const p = state.personas[pid];
+    const noun = p.bookingNoun || 'request';
+    return {
+      deskSub: "What " + p.business + "'s team sees. Sara fills this in while she chats.",
+      empty: 'Nothing yet. Ask Sara a question or make a ' + noun + '.',
+      pitchTitle: 'Sara on ' + p.business + "'s WhatsApp",
+      pitchText: 'Customers get answers like these day and night, and every ' + noun + ' reaches the team.',
+      ask: 'Assalam-o-Alaikum, I tried Sara for ' + p.business + ' and would like to discuss it.',
+      first: 'You are a ' + (p.customer || 'customer') + '. Ask a question or make a ' + noun + '.',
+      note: 'Preview by ' + state.owner.name + ' for ' + p.business + '.',
+    };
+  }
+  function applyAccent(hex) {
+    const b = document.body.style;
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) { b.removeProperty('--accent'); b.removeProperty('--tint'); return; }
+    const n = parseInt(hex.slice(1), 16), mix = (c) => Math.round(c * 0.14 + 255 * 0.86);
+    b.setProperty('--accent', hex);
+    b.setProperty('--tint', `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`);
+  }
+  function freshThread(pid) {
+    const p = state.personas[pid];
+    return { items: [...(embed ? [] : [{ kind: 'note', text: copyFor(pid).first }]), { role: 'assistant', text: p.intro, raw: p.intro }], desk: [], sent: false };
+  }
+
+  function setPersona(pid) {
+    if (!state.personas[pid]) return;
+    state.pid = pid;
+    document.body.dataset.persona = pid;
+    document.querySelectorAll('[data-persona-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.personaBtn === pid)));
+    const p = state.personas[pid], c = copyFor(pid);
+    applyAccent(p.accent);
+    $('#biz').textContent = p.business;
+    if (embed) document.title = p.business + ' · Chat';
+    if (!state.defaultNote) state.defaultNote = $('#note').innerHTML;
+    if (c.note) $('#note').textContent = c.note; else $('#note').innerHTML = state.defaultNote;
+    const wide = document.querySelector('.chat-head .wide');
+    if (wide) wide.textContent = ". Answers from this " + ({ school: 'school', albadar: 'school', realestate: 'agency' }[pid] || 'clinic') + "'s own fact sheet.";
+    $('#deskSub').textContent = c.deskSub;
+    $('#empty').textContent = c.empty;
+    $('#pitchTitle').textContent = c.pitchTitle;
+    $('#pitchText').textContent = c.pitchText;
+    const cta = $('#cta');
+    cta.textContent = 'Message ' + state.owner.name + ' on WhatsApp';
+    cta.href = 'https://wa.me/' + state.owner.wa + '?text=' + encodeURIComponent(c.ask);
+    $('#dash').href = '/dashboard?demo=' + pid;
+    if (!state.threads[pid]) state.threads[pid] = freshThread(pid);
+    renderThread();
+    renderDesk();
+  }
+
+  function setView(view) {
+    document.body.dataset.view = view;
+    document.querySelectorAll('[data-view-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view)));
+    if (view === 'chat') scrollDown();
+  }
+
+  function setBusy(on) {
+    state.busy = on;
+    sendBtn.disabled = on;
+    setTyping(on);
+    if (on) quick.textContent = '';
+  }
+
+  /* ---------- talking to Sara ---------- */
+  async function send(text) {
+    text = String(text || '').trim();
+    if (!text || state.busy) return;
+    const pid = state.pid, t = current();
+    t.sent = true;
+    add({ role: 'user', text, raw: text });
+    input.value = '';
+    autosize();
+    setBusy(true);
+
+    const messages = t.items.filter((i) => i.role).slice(-16).map((i) => ({ role: i.role, content: i.raw || i.text }));
+    let data = null, problem = '';
+    try {
+      const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ persona: pid, messages, sid, site: embed }) });
+      data = await res.json().catch(() => null);
+      if (res.status === 429) problem = 'That is a lot of messages in a short time. Wait a few minutes, then send again.';
+      else if (res.status === 403 && data && data.error === 'paused') problem = 'This chat is not available right now.';
+      else if (!res.ok || !data || !data.reply) problem = 'Sara could not reply just now. Send your message again.';
+    } catch (err) {
+      problem = 'No connection. Check your internet, then send again.';
+    }
+
+    if (state.pid !== pid) { setBusy(false); state.threads[pid].items.pop(); return; }
+    setBusy(false);
+    if (problem) {
+      t.items.pop(); // let them resend the same message
+      thread.lastElementChild && thread.lastElementChild.remove();
+      input.value = text;
+      autosize();
+      const note = bubble({ kind: 'note', text: problem });
+      thread.append(note);
+      scrollDown();
+      setTimeout(() => note.remove(), 8000);
+      return;
+    }
+
+    add({ role: 'assistant', text: data.reply, raw: data.raw || data.reply });
+    if (data.location) add({ kind: 'pin', loc: data.location });
+    const p = state.personas[pid];
+    if (data.booking) {
+      t.desk.unshift({ type: 'booking', who: data.booking.name, when: data.booking.when, what: data.booking.for, tag: 'New ' + p.bookingNoun + ', booked by Sara on WhatsApp', fresh: true });
+      if (!embed) add({ kind: 'note', text: 'Added to the front desk register.', action: 'See it' });
+    }
+    if (data.handover) {
+      t.desk.unshift({ type: 'handover', who: 'Needs a team member', when: 'Now', what: data.handover, tag: 'Chat flagged for staff', fresh: true });
+      if (!embed) add({ kind: 'note', text: 'Flagged for a team member.', action: 'See it' });
+    }
+    if (data.booking || data.handover) renderDesk();
+    if (matchMedia('(min-width: 861px)').matches) input.focus();
+  }
+
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight + 2, 132) + 'px';
+  }
+
+  /* ---------- events ---------- */
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
+  input.addEventListener('input', autosize);
+  if (inFrame) document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { try { window.parent.postMessage({ sara: 'close' }, '*'); } catch {} } });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      // Enter also confirms a word while composing (Urdu, Chinese, Japanese keyboards); do not send then.
+      if (e.isComposing || e.keyCode === 229) return;
+      form.requestSubmit();
+    }
+  });
+  document.querySelectorAll('[data-persona-btn]').forEach((b) => b.addEventListener('click', () => { if (!state.busy) setPersona(b.dataset.personaBtn); }));
+  document.querySelectorAll('[data-view-btn]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewBtn)));
+  $('#restart').addEventListener('click', () => {
+    if (state.busy) return;
+    state.threads[state.pid] = freshThread(state.pid);
+    renderThread();
+    renderDesk();
+  });
+
+  /* ---------- start ---------- */
+  (async () => {
+    try {
+      const res = await fetch('/api/personas');
+      const data = await res.json();
+      for (const p of data.personas) state.personas[p.id] = p;
+      state.owner = data.owner;
+      document.querySelectorAll('[data-owner]').forEach((el) => { el.textContent = state.owner.name; });
+      const wanted = pathBiz || new URLSearchParams(location.search).get('demo');
+      if (wanted && !state.personas[wanted] && /^[a-z][a-z0-9]{2,29}$/.test(wanted)) {
+        const r = await fetch('/api/business/' + wanted);
+        if (r.ok) state.personas[wanted] = await r.json();
+      }
+      const w = state.personas[wanted];
+      if (w && w.status === 'paused') {
+        document.body.dataset.single = '';
+        $('#biz').textContent = w.business;
+        thread.append(bubble({ kind: 'note', text: 'This chat is not available right now. Please contact ' + w.business + ' directly.' }));
+        sendBtn.disabled = true; input.disabled = true;
+        return;
+      }
+      if (state.personas[wanted] && state.personas[wanted].hidden) document.body.dataset.single = '';
+      setPersona(state.personas[wanted] ? wanted : 'clinic');
+    } catch (err) {
+      thread.append(bubble({ kind: 'note', text: 'The demo could not load. Refresh the page to try again.' }));
+      sendBtn.disabled = true;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

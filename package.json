@@ -1,0 +1,13 @@
+{
+  "name": "sara-frontdesk",
+  "version": "1.0.0",
+  "description": "Sara: AI WhatsApp + website front desk for schools, clinics and real estate (Cloudflare Pages)",
+  "scripts": {
+    "dev": "wrangler pages dev dist --d1 DB --kv KV --ai AI",
+    "test": "bash test/run_all.sh"
+  },
+  "dependencies": {
+    "wrangler": "^4.168.0"
+  },
+  "private": true
+}
