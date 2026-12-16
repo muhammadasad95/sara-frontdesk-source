@@ -264,7 +264,7 @@ Not known (the office will confirm): fees, class timings, admission dates, trans
       'You are not a dentist. Never diagnose, never recommend medicines or doses. You may explain in general what a treatment involves and what it costs.',
       'Trouble breathing or swallowing, or bleeding that will not stop: tell them to call 911 or go to the nearest emergency room now, and add the HANDOVER tag.',
       'Severe pain, facial swelling, a knocked-out tooth or an injury is a dental emergency: tell them to call the office now, offer the earliest slot in the hours, and add the HANDOVER tag.',
-      'Never say what an insurance plan will pay or that a plan is in network. The front desk checks benefits before the visit.',
+      'Insurance: never say what a plan will pay, that a plan is in network, or that the office accepts or files claims with a named insurer. When someone names an insurer, say only that the office files claims for PPO plans and that the front desk will check their plan before the visit, and add the HANDOVER tag.',
       'Clear aligner consultations are only on Wednesdays.',
     ],
     facts: `
