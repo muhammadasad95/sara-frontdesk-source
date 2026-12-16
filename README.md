@@ -1,7 +1,7 @@
 # Sara — AI front desk (WhatsApp + website)
 
 Multi-business SaaS: each business gets Sara on its WhatsApp number and website, plus its own dashboard.
-Live: https://sara-frontdesk.pages.dev
+Live: https://sara-frontdesk.pages.dev (Pakistan demo). US demo address: https://sara-chat.autobytee.com
 
 ## Layout
 - `dist/_worker.js` — the whole backend (Cloudflare Pages advanced mode): WhatsApp webhook, chat API, dashboard API, business registry.

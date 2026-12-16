@@ -352,6 +352,8 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     try {
+      // Autobytee's own address opens the US demo. Every other path works the same on both addresses.
+      if (url.hostname === 'sara-chat.autobytee.com' && path === '/' && request.method === 'GET') return Response.redirect(`${url.origin}/us${url.search}`, 302);
       if (path === '/webhook') {
         if (request.method === 'GET') return verifyWebhook(url, env);
         if (request.method === 'POST') return receiveWebhook(request, env, ctx);

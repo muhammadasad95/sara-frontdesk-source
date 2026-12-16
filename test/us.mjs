@@ -33,6 +33,11 @@ await t('/us serves the US head, / is byte-identical to the source', async () =>
   const us = await (await go('/us')).text(); assert.ok(!/Roman Urdu/.test(us.split('</head>')[0]) && us.includes('dental offices and real estate') && us.includes('https://x.dev/us"') && !us.includes('og:image'));
   assert.equal(await (await go('/')).text(), html.replaceAll('__ORIGIN__', 'https://x.dev'));
 });
+await t('sara-chat.autobytee.com opens the US demo; the rest is untouched', async () => {
+  const at = (u) => m.default.fetch(new Request(u), env, {});
+  const r = await at('https://sara-chat.autobytee.com/?demo=usrealty'); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), 'https://sara-chat.autobytee.com/us?demo=usrealty');
+  assert.equal((await at('https://sara-chat.autobytee.com/us')).status, 200); assert.equal((await at('https://sara-frontdesk.pages.dev/')).status, 200); assert.equal((await at('https://sara-chat.autobytee.com/webhook')).headers.get('location'), null);
+});
 await t('an invented price never reaches the visitor', async () => {
   const r = await (await go('/api/chat', { method: 'POST', body: JSON.stringify({ persona: 'usdental', messages: [{ role: 'user', content: 'How much are veneers?' }] }) })).json();
   assert.ok(!/\$900/.test(r.reply) && r.handover, JSON.stringify(r));

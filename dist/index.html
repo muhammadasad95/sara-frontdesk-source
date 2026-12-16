@@ -43,6 +43,7 @@
     --tint: #DDEFEA;
   }
   body[data-single] .switch { display: none; }
+  .brand p a { color: inherit; font-weight: 600; }
   .pitch a[hidden] { display: none; }
   body[data-persona="usrealty"] {
     --accent: #9A4A12;
@@ -682,7 +683,10 @@
     if (US) {
       cta.textContent = 'Book a call with Autobytee';
       cta.href = 'https://calendly.com/autobytee/30min';
-      $('#dash').hidden = true;
+      const more = $('#dash');
+      more.hidden = inFrame; // inside a service page this link would lead nowhere new
+      more.textContent = 'See what Sara does';
+      more.href = 'https://autobytee.com/services/' + (pid === 'usrealty' ? 'real-estate-ai-chatbot' : 'dental-ai-chatbot');
     }
     if (!state.threads[pid]) state.threads[pid] = freshThread(pid);
     renderThread();
@@ -793,6 +797,9 @@
         a.dataset.personaBtn = 'usdental'; a.textContent = 'Dental office';
         b.dataset.personaBtn = 'usrealty'; b.textContent = 'Real estate';
         c.remove();
+        const link = document.createElement('a');
+        link.dataset.owner = ''; link.href = 'https://autobytee.com/'; link.target = '_blank'; link.rel = 'noopener';
+        document.querySelector('[data-owner]').replaceWith(link);
       }
       document.querySelectorAll('[data-owner]').forEach((el) => { el.textContent = state.owner.name; });
       const wanted = pathBiz || new URLSearchParams(location.search).get('demo');
