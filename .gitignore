@@ -5,3 +5,4 @@ build/*
 *.log
 .dev.vars
 .env
+test/_us.test-copy.mjs

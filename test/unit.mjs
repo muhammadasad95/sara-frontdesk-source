@@ -401,7 +401,7 @@ await test('chat reports AI trouble as 503 and rate-limits a noisy visitor', asy
 await test('personas and status endpoints expose no secrets', async () => {
   const env = { ...baseEnv(), APP_SECRET: 'shh' };
   const p = await (await worker.fetch(new Request('https://demo.example/api/personas'), env, ctx)).json();
-  assert.deepEqual(p.personas.map((x) => x.id), ['clinic', 'school', 'realestate', 'albadar']); assert.equal(p.personas[3].hidden, true); assert.equal(p.owner.wa, '923020311160'); assert.equal(p.personas[0].facts, undefined);
+  assert.deepEqual(p.personas.map((x) => x.id), ['clinic', 'school', 'realestate', 'albadar', 'usdental', 'usrealty']); assert.equal(p.personas[3].hidden, true); assert.equal(p.owner.wa, '923020311160'); assert.equal(p.personas[0].facts, undefined);
   const s = await worker.fetch(new Request('https://demo.example/api/status'), env, ctx);
   const text = await s.text();
   assert.doesNotMatch(text, /test-token|shh|verify phrase/);

@@ -43,6 +43,11 @@
     --tint: #DDEFEA;
   }
   body[data-single] .switch { display: none; }
+  .pitch a[hidden] { display: none; }
+  body[data-persona="usrealty"] {
+    --accent: #9A4A12;
+    --tint: #F6E7DA;
+  }
   body[data-persona="realestate"] {
     --accent: #9A4A12;
     --tint: #F6E7DA;
@@ -125,6 +130,7 @@
   /* Chat */
   .chat {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     background: var(--card);
     border: 1px solid var(--line);
@@ -250,6 +256,7 @@
   }
   .composer textarea {
     flex: 1;
+    min-width: 0;
     resize: none;
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -483,6 +490,27 @@
     },
   };
 
+  Object.assign(COPY, {
+    usdental: {
+      deskSub: "What the office's staff see. Sara fills this in while she chats.",
+      empty: 'Nothing booked yet. Ask Sara for an appointment and watch this page.',
+      pitchTitle: "Put Sara on your office's website",
+      pitchText: 'She learns your own prices, hours and treatments, answers patients after hours, and sends every booking to your front desk.',
+      first: 'You are the patient. Ask about prices, or book an appointment.',
+      noun: 'office',
+    },
+    usrealty: {
+      deskSub: "What the agency's agents see. Sara fills this in while she chats.",
+      empty: 'No showings booked yet. Ask Sara about a home and book a showing.',
+      pitchTitle: "Put Sara on your agency's website",
+      pitchText: 'She learns your own listings, prices and pet rules, answers buyers and renters after hours, and sends every showing to your agents.',
+      first: 'You are the buyer or renter. Ask about homes, or book a showing.',
+      noun: 'agency',
+    },
+  });
+  const US = /^\/us\/?$/.test(location.pathname);
+  const US_NOTE = 'Maple Row Dental and Cedar Lane Realty are sample businesses. Their prices, listings, staff and addresses are examples. Chats here are saved, so please use a made-up name.';
+
   // A random id for this browser, so the visitor can open the dashboard and see their own test chats.
   const sid = (() => {
     const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
@@ -491,7 +519,8 @@
   const pathBiz = (location.pathname.match(/^\/chat\/([a-z]+)\/?$/) || [])[1];
   let inFrame = false;
   try { inFrame = window.self !== window.top; } catch { inFrame = true; }
-  const embed = Boolean(pathBiz) || inFrame;
+  const embed = Boolean(pathBiz) || (inFrame && !US); // /us keeps the register when it is shown inside a page
+  if (US) document.body.dataset.us = '';
   if (embed) { document.body.dataset.embed = ''; document.body.dataset.single = ''; document.body.dataset.view = 'chat'; }
   const state = { personas: {}, owner: { name: 'Muhammad Asad', wa: '' }, pid: 'clinic', busy: false, threads: {} };
   const current = () => state.threads[state.pid];
@@ -639,9 +668,9 @@
     $('#biz').textContent = p.business;
     if (embed) document.title = p.business + ' · Chat';
     if (!state.defaultNote) state.defaultNote = $('#note').innerHTML;
-    if (c.note) $('#note').textContent = c.note; else $('#note').innerHTML = state.defaultNote;
+    if (US) $('#note').textContent = US_NOTE; else if (c.note) $('#note').textContent = c.note; else $('#note').innerHTML = state.defaultNote;
     const wide = document.querySelector('.chat-head .wide');
-    if (wide) wide.textContent = ". Answers from this " + ({ school: 'school', albadar: 'school', realestate: 'agency' }[pid] || 'clinic') + "'s own fact sheet.";
+    if (wide) wide.textContent = ". Answers from this " + (c.noun || { school: 'school', albadar: 'school', realestate: 'agency' }[pid] || 'clinic') + "'s own fact sheet.";
     $('#deskSub').textContent = c.deskSub;
     $('#empty').textContent = c.empty;
     $('#pitchTitle').textContent = c.pitchTitle;
@@ -650,6 +679,11 @@
     cta.textContent = 'Message ' + state.owner.name + ' on WhatsApp';
     cta.href = 'https://wa.me/' + state.owner.wa + '?text=' + encodeURIComponent(c.ask);
     $('#dash').href = '/dashboard?demo=' + pid;
+    if (US) {
+      cta.textContent = 'Book a call with Autobytee';
+      cta.href = 'https://calendly.com/autobytee/30min';
+      $('#dash').hidden = true;
+    }
     if (!state.threads[pid]) state.threads[pid] = freshThread(pid);
     renderThread();
     renderDesk();
@@ -709,7 +743,7 @@
     if (data.location) add({ kind: 'pin', loc: data.location });
     const p = state.personas[pid];
     if (data.booking) {
-      t.desk.unshift({ type: 'booking', who: data.booking.name, when: data.booking.when, what: data.booking.for, tag: 'New ' + p.bookingNoun + ', booked by Sara on WhatsApp', fresh: true });
+      t.desk.unshift({ type: 'booking', who: data.booking.name, when: data.booking.when, what: data.booking.for, tag: 'New ' + p.bookingNoun + ', booked by Sara' + (US ? '' : ' on WhatsApp'), fresh: true });
       if (!embed) add({ kind: 'note', text: 'Added to the front desk register.', action: 'See it' });
     }
     if (data.handover) {
@@ -753,6 +787,13 @@
       const data = await res.json();
       for (const p of data.personas) state.personas[p.id] = p;
       state.owner = data.owner;
+      if (US) {
+        state.owner = { ...state.owner, name: 'Autobytee' };
+        const [a, b, c] = document.querySelectorAll('[data-persona-btn]');
+        a.dataset.personaBtn = 'usdental'; a.textContent = 'Dental office';
+        b.dataset.personaBtn = 'usrealty'; b.textContent = 'Real estate';
+        c.remove();
+      }
       document.querySelectorAll('[data-owner]').forEach((el) => { el.textContent = state.owner.name; });
       const wanted = pathBiz || new URLSearchParams(location.search).get('demo');
       if (wanted && !state.personas[wanted] && /^[a-z][a-z0-9]{2,29}$/.test(wanted)) {
@@ -767,6 +808,7 @@
         sendBtn.disabled = true; input.disabled = true;
         return;
       }
+      if (US) { setPersona(wanted === 'usrealty' ? wanted : 'usdental'); return; }
       if (state.personas[wanted] && state.personas[wanted].hidden) document.body.dataset.single = '';
       setPersona(state.personas[wanted] ? wanted : 'clinic');
     } catch (err) {

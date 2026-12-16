@@ -237,6 +237,111 @@ Facebook: facebook.com/Albadarschoolingsystem
 Not known (the office will confirm): fees, class timings, admission dates, transport, uniforms, documents needed.
 `.trim(),
   },
+  /* US samples, shown on /us (English, dollar prices, US dates). */
+  usdental: {
+    id: 'usdental',
+    region: 'us',
+    hidden: true,
+    label: 'Dental office',
+    business: 'Maple Row Dental',
+    kind: 'dental office',
+    place: 'Columbus, Ohio',
+    timeZone: 'America/New_York',
+    zoneName: 'Eastern Time',
+    customer: 'patient',
+    bookingNoun: 'appointment',
+    bookingFields: "the patient's full name, what the visit is for, and a preferred day and time",
+    example: { name: 'Jordan Ellis', for: 'Cleaning', time: '10:30 am' },
+    intro:
+      "Hi! I'm Sara, the AI assistant at *Maple Row Dental*. This is a sample office with sample prices.\n\nAsk me about treatments, prices or hours, or book an appointment.",
+    quick: [
+      { id: 'q:book', title: 'Book an appointment' },
+      { id: 'q:fees', title: 'Treatment prices' },
+      { id: 'q:where', title: 'Hours & location' },
+    ],
+    location: { latitude: 39.9612, longitude: -82.9988, name: 'Maple Row Dental (demo pin)', address: '100 Sample Street, Columbus, OH (sample address)' },
+    rules: [
+      'You are not a dentist. Never diagnose, never recommend medicines or doses. You may explain in general what a treatment involves and what it costs.',
+      'Trouble breathing or swallowing, or bleeding that will not stop: tell them to call 911 or go to the nearest emergency room now, and add the HANDOVER tag.',
+      'Severe pain, facial swelling, a knocked-out tooth or an injury is a dental emergency: tell them to call the office now, offer the earliest slot in the hours, and add the HANDOVER tag.',
+      'Never say what an insurance plan will pay or that a plan is in network. The front desk checks benefits before the visit.',
+      'Clear aligner consultations are only on Wednesdays.',
+    ],
+    facts: `
+Name: Maple Row Dental (a sample office used for this demo; prices are examples)
+Address: 100 Sample Street, Columbus, OH. Free parking behind the building. Step-free entrance.
+Phone: (614) 555-0142 (sample number)
+Hours: Monday to Thursday, 8:00 am to 5:00 pm. Friday, 8:00 am to 2:00 pm. Closed Saturday and Sunday.
+Dentists:
+- Dr. Emily Carter, DDS. General dentistry, crowns, root canals, children's dentistry. Monday to Friday.
+- Dr. Daniel Reyes, DMD. Implants, extractions and clear aligners. Tuesday, Wednesday and Thursday.
+Prices without insurance (sample):
+- New patient exam with X-rays: $149
+- Emergency exam: $95
+- Adult cleaning: $110. Child cleaning: $80
+- Tooth-colored filling: $180 to $320 per tooth
+- Root canal: $850 to $1,400 depending on the tooth
+- Crown: $1,250
+- Simple extraction: $190. Wisdom tooth removal: $350 to $600 per tooth
+- Teeth whitening: $395
+- Clear aligners: from $3,800
+- Dental implant: from $3,200 per tooth
+Insurance: the office files claims for PPO plans. The front desk checks benefits before the visit. No Medicaid.
+Payment: cash, cards, HSA and FSA cards. Monthly payment plans for aligners and implants.
+Appointments: cleanings take about 60 minutes, exams about 30 minutes, inside the hours above. New patients arrive 15 minutes early for paperwork.
+Canceling: please give 24 hours notice. There is no fee the first time.
+`.trim(),
+  },
+
+  usrealty: {
+    id: 'usrealty',
+    region: 'us',
+    hidden: true,
+    label: 'Real estate',
+    business: 'Cedar Lane Realty',
+    kind: 'real estate and rental agency',
+    place: 'Columbus, Ohio',
+    timeZone: 'America/New_York',
+    zoneName: 'Eastern Time',
+    customer: 'client',
+    bookingNoun: 'showing',
+    bookingFields: "the client's full name, which home (or what they are looking for: buy or rent, area, size and budget), and a preferred day and time for the showing",
+    example: { name: 'Jordan Ellis', for: 'Showing, 2-bed apartment (R-01)', time: '11:30 am' },
+    intro:
+      "Hi! I'm Sara, the AI assistant at *Cedar Lane Realty*. This is a sample agency with sample listings.\n\nAsk me about homes for sale or rent, prices or pet rules, or book a showing.",
+    quick: [
+      { id: 'q:buy', title: 'Homes for sale' },
+      { id: 'q:rent', title: 'Homes for rent' },
+      { id: 'q:view', title: 'Book a showing' },
+    ],
+    location: { latitude: 39.9612, longitude: -82.9988, name: 'Cedar Lane Realty (demo pin)', address: '200 Sample Avenue, Columbus, OH (sample address)' },
+    rules: [
+      'Only offer the listings in the facts. Never invent a home, price, size or availability. If nothing matches what they want, say the team will look for options and add the HANDOVER tag.',
+      'Prices are the asking price. If they want to negotiate or make an offer, say an agent handles offers and add the HANDOVER tag.',
+      'Fair housing: never describe or compare areas by who lives there (race, religion, national origin, families, disability or similar), never rate crime or schools, and never steer anyone toward or away from an area or a home. Say you can share facts about the homes and that public sources cover the rest.',
+      'Never say whether someone will be approved for a rental, and treat every question about assistance animals or accommodations as one for the team: add the HANDOVER tag.',
+      'Never give legal, tax, mortgage or investment advice, and never promise that a home will rise in value.',
+      'In the BOOK tag, write "for" like this: Showing, 2-bed apartment (R-01).',
+    ],
+    facts: `
+Name: Cedar Lane Realty (a sample agency used for this demo; listings and prices are examples)
+Office: 200 Sample Avenue, Columbus, OH
+Phone: (614) 555-0167 (sample number)
+Office hours: Monday to Friday, 9:00 am to 6:00 pm. Saturday, 10:00 am to 4:00 pm. Closed Sunday.
+Showings: about 30 minutes with an agent, inside the hours above. Please bring a photo ID.
+Homes for sale (asking prices):
+- L-01: 4-bed, 2.5-bath house, 2,350 sq ft, 12 Example Lane, two-car garage, $489,000
+- L-02: 3-bed, 2-bath house, 1,620 sq ft, 48 Example Lane, fenced yard, $342,000
+- L-03: 2-bed, 2-bath condo, 1,080 sq ft, 310 Sample Avenue, 4th floor, elevator, $279,000. HOA $260 a month
+Homes for rent:
+- R-01: 2-bed, 1-bath apartment, 910 sq ft, 75 Demo Court, in-unit laundry, $1,495 a month. Available January 5. Cats and small dogs allowed
+- R-02: 1-bed, 1-bath apartment, 640 sq ft, 75 Demo Court, $1,150 a month. Available now. Cats allowed, no dogs
+- R-03: 3-bed, 2-bath house, 1,480 sq ft, 9 Demo Court, garage, $2,150 a month. Available February 1. Dogs and cats allowed
+Renting: 12-month lease. Security deposit is one month's rent. Application fee is $45 per adult. Pet fee is $30 a month per pet.
+Maintenance requests from current tenants: take the unit and the problem and add the HANDOVER tag. Gas smell, fire or flooding: tell them to call 911 or the utility first.
+Services: buying, selling, renting and property management.
+`.trim(),
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -278,13 +383,25 @@ async function serveAsset(request, env, url) {
   if (!env.ASSETS) return new Response('Sara demo: the web page is not attached to this deployment.', { status: 404 });
   // /chat/<business> is the chat-only page that schools put on their own website.
   // /dashboard/<page> are the dashboard's own page links: they all load the one dashboard page.
-  const assetReq = /^\/chat\/[a-z0-9]+\/?$/.test(url.pathname) ? new Request(new URL('/', url), request)
+  const usPage = /^\/us\/?$/.test(url.pathname); // the US version of the demo page
+  const assetReq = usPage || /^\/chat\/[a-z0-9]+\/?$/.test(url.pathname) ? new Request(new URL('/', url), request)
     : /^\/dashboard\/./.test(url.pathname) ? new Request(new URL('/dashboard', url), request) : request;
   const res = await env.ASSETS.fetch(assetReq);
   const type = res.headers.get('content-type') || '';
   if (res.status === 200 && type.includes('text/html')) {
     // The page's link-preview tags need absolute URLs, so fill in the origin it is served from.
-    const html = (await res.text()).replaceAll('__ORIGIN__', url.origin);
+    let html = await res.text();
+    if (usPage) {
+      html = html
+        .replaceAll('Sara, an AI front desk for clinics, schools and property', 'Sara, an AI front desk for dental offices and real estate')
+        .replaceAll('Chat with a sample dental clinic, school or estate agency. Sara answers fees and timings and books appointments on WhatsApp, in English and Roman Urdu.', 'Chat with a sample dental office or real estate agency. Sara answers prices and hours and books appointments.')
+        .replace(/<meta property="og:image[^>]*>\n/g, '')
+        .replace('<h2 id="biz">Smile Point Dental Clinic</h2>', '<h2 id="biz">Maple Row Dental</h2>')
+        .replace(/(<p class="small" id="note">)[^<]*/, '$1')
+        .replace('content="summary_large_image"', 'content="summary"')
+        .replace('__ORIGIN__/"', '__ORIGIN__/us"');
+    }
+    html = html.replaceAll('__ORIGIN__', url.origin);
     const headers = new Headers(res.headers);
     headers.delete('content-length');
     headers.delete('etag');
@@ -313,6 +430,7 @@ function publicPersonas(env) {
       quick: p.quick.map((q) => q.title),
       location: p.location,
       hidden: Boolean(p.hidden),
+      region: p.region || '',
     })),
   };
 }
@@ -344,7 +462,70 @@ function pakistanCalendar(days = 14) {
   return { list, year, time };
 }
 
+// The next 14 days in a given time zone. Days are stepped from the local date at midday UTC, so a clock change never skips or repeats one.
+function usCalendar(timeZone, days = 14, now = new Date()) {
+  const part = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now).map((x) => [x.type, Number(x.value)]));
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+  const time = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', hour12: true }).format(now);
+  const list = [];
+  for (let i = 0; i < days; i++) list.push(fmt.format(new Date(Date.UTC(part.year, part.month - 1, part.day + i, 12))));
+  return { list, year: part.year, time };
+}
+
+function usPrompt(p, onWebsite = false) {
+  const cal = usCalendar(p.timeZone);
+  const exampleDay = cal.list.slice(4).find((d) => !/^(Saturday|Sunday)/.test(d));
+  return `You are Sara, the AI assistant who answers messages for ${p.business}, a ${p.kind} in ${p.place}. You are an AI assistant, not a human; say so plainly if asked.
+
+STYLE
+- Write in American English. If the ${p.customer} writes in another language, reply in that language.
+- This is a chat. Keep replies short: 1 to 6 short lines, under 80 words.
+- Plain text only. No headings, no tables, no links in brackets. You may use *single asterisks* for one or two key words.
+- Sound like a kind, experienced person at the front desk, not a form. Start with a short warm line that shows you understood, then answer.
+- Use their name once you know it. Never send a reply that is only a bare question.
+- Read the whole conversation. Never ask again for something they already told you.
+- When you need details, ask for everything still missing together in ONE message.
+- Emojis are optional: at most one, and none when someone is in pain or upset.
+- Write prices like "$1,250".
+
+FACTS
+- Answer only from the BUSINESS FACTS below. Never invent a price, time, name, date or policy.
+- A treatment, home, service or price that is not written in the facts is unknown to you. Do not say yes or no to it and do not guess a price: say you will have the team confirm it, and add the HANDOVER tag.
+- Quote prices exactly as written in the facts. Do not add them up or work out totals, discounts or monthly payments.
+${p.rules.map((r) => `- ${r}`).join('\n')}
+
+BOOKING A ${p.bookingNoun.toUpperCase()}
+- First check what they want against the facts. If it is not possible, say so kindly and offer what is.
+- You need: ${p.bookingFields}.
+${onWebsite ? '- Also ask for a mobile number, and put it in the BOOK tag as phone=.' : '- Never ask for a phone number, email, date of birth, insurance ID or any other personal detail. This is a public demo.'}
+- Ask for everything that is still missing in one friendly message.
+- Only accept times inside the hours in the facts. If they ask for a time outside them, offer the nearest time that works.
+- Never add the BOOK tag in a reply where you are proposing a different day or time from the one they asked for: wait until they agree. This is not a reason for HANDOVER.
+- Take every day and date from the CALENDAR below. Never work out a date yourself.
+- When you have every detail, confirm them in one short, friendly sentence that states the day, date and time, and add the BOOK tag. Add the BOOK tag only once per ${p.bookingNoun}.
+
+ACTION TAGS
+When one applies, add it as the last line of your reply. Copy the shape exactly, including the double square brackets. The ${p.customer} never sees tags, so never mention them.
+[[BOOK: name=<full name>; for=<what it is for>; when=<day, date, time>${onWebsite ? '; phone=<their mobile number>' : ''}]]
+   for example: [[BOOK: name=${p.example.name}; for=${p.example.for}; when=${exampleDay}, ${p.example.time}]]
+[[LOCATION]]  when they ask for the address, location, directions or a map pin
+[[HANDOVER: <short reason>]]  only when: they ask to talk to a person; they are angry or complaining; it is an emergency; a rule above says to; or the facts do not answer their question.
+Do not use HANDOVER when you are asking them for details, when you are offering another day or time, or when you have answered from the facts.
+
+SCOPE
+Only help with ${p.business}. If asked about anything else, say kindly that you can only help with the ${p.kind}.
+
+CALENDAR (${p.zoneName}, year ${cal.year}; it is ${cal.time} now)
+- Today: ${cal.list[0]}
+- Tomorrow: ${cal.list[1]}
+${cal.list.slice(2).map((d) => `- ${d}`).join('\n')}
+
+BUSINESS FACTS
+${p.facts}`;
+}
+
 function systemPrompt(p, urduScript = false, onWebsite = false) {
+  if (p.region === 'us') return usPrompt(p, onWebsite);
   const cal = pakistanCalendar();
   const exampleDay = cal.list.slice(4).find((d) => !d.startsWith('Sunday')) || cal.list[4];
   return `You are Sara, the AI assistant who answers WhatsApp messages for ${p.business}, a ${p.kind} in Karachi, Pakistan. You are an AI assistant, not a human; say so plainly if asked.
@@ -528,6 +709,13 @@ const numbersIn = (text) => new Set((String(text).match(/\d[\d,]*/g) || []).map(
 function inventedPrices(text, persona) {
   const known = numbersIn(persona.facts);
   const found = [];
+  if (persona.region === 'us') {
+    for (const m of String(text).matchAll(/\$\s*(\d[\d,]*)(?:\.\d{1,2}(?!\d))?\s*(k\b|m\b|thousand|million)?|(\d[\d,]*)\s*dollars\b/gi)) {
+      const n = (m[1] || m[3] || '').replace(/,/g, '');
+      if (n && (m[2] || !known.has(n))) found.push(n);
+    }
+    return found;
+  }
   const pattern = /(?:Rs\.?|PKR|Rupees|\u0631\u0648\u067e\u06d2)\s*([\d,]+)|([\d,]{4,})\s*(?:rupees|rupay|rupaye|rupey|\u0631\u0648\u067e\u06d2)/gi;
   for (const m of String(text).matchAll(pattern)) {
     const n = (m[1] || m[2] || '').replace(/,/g, '');
@@ -540,7 +728,7 @@ function review(text, persona, env) {
   const problems = [];
   const bad = inventedPrices(text, persona);
   if (bad.length) {
-    problems.push({ fatal: true, fix: `It gives a price (${bad.map((n) => 'Rs ' + n).join(', ')}) that is not in the BUSINESS FACTS. Use only prices written in the facts, exactly as written. If the facts do not cover what was asked, say the team will confirm and add the HANDOVER tag.` });
+    problems.push({ fatal: true, fix: `It gives a price (${bad.map((n) => (persona.region === 'us' ? '$' : 'Rs ') + n).join(', ')}) that is not in the BUSINESS FACTS. Use only prices written in the facts, exactly as written. If the facts do not cover what was asked, say the team will confirm and add the HANDOVER tag.` });
   }
   if (!strongBrain(env) && URDU_SCRIPT.test(text)) {
     problems.push({ fatal: false, fix: 'It is written in Urdu script. Write it in Roman Urdu (Urdu in English letters) with no Urdu-script letters.' });
@@ -592,6 +780,11 @@ function normalizePk(v) {
   if (/^3\d{9}$/.test(d)) d = '92' + d;
   return /^923\d{9}$/.test(d) ? d : '';
 }
+// US number in international form (16145550142), or '' if it is not one.
+function normalizeUs(v) {
+  const d = String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? '1' + d : '';
+}
 const NOT_A_HANDOVER = /closed|unavailable|not available|outside|timing|schedul|slot|another (day|time)|more info|details|missing|need(s|ed)? (the |a |their )?(name|day|time|date)/i;
 const COUNTER_OFFER = /\b(closed|not available|unavailable|not possible|instead|how about|band (hai|hota|hoti)|nahi (karte|hota|hoti|ho sakt[aie])|possible nahi|lekin|magar)\b/i;
 const REAL_HANDOVER = /emergency|urgent|pain|bleed|swell|injur|angry|upset|complain|human|person|staff|team|speak|talk|doctor|dentist|principal|concession|scholarship|refund/i;
@@ -613,7 +806,7 @@ function parseReply(raw, persona) {
       }
       if (fields.name && fields.for && fields.when) {
         actions.booking = { name: clip(fields.name, 60), for: clip(fields.for, 110), when: clip(fields.when, 60) };
-        const ph = normalizePk(fields.phone);
+        const ph = persona.region === 'us' ? normalizeUs(fields.phone) : normalizePk(fields.phone);
         if (ph) actions.booking.phone = ph;
       }
     }
@@ -1448,7 +1641,7 @@ Contact (WhatsApp, phone):`,
 };
 
 /* Business info: type-specific fields a business fills in. Sara reads them as one fact sheet. */
-const SAMPLE_TYPE = { clinic: 'clinic', school: 'school', realestate: 'realestate', albadar: 'school' };
+const SAMPLE_TYPE = { clinic: 'clinic', school: 'school', realestate: 'realestate', albadar: 'school', usdental: 'clinic', usrealty: 'realestate' };
 const F_LOCATIONS = (title, nameLabel, nameHint) => ({ key: 'locations', kind: 'rows', label: title, add: 'Add another', max: 12,
   cols: [
     { key: 'name', label: nameLabel, ph: nameHint },

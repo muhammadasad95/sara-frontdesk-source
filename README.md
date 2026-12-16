@@ -5,7 +5,7 @@ Live: https://sara-frontdesk.pages.dev
 
 ## Layout
 - `dist/_worker.js` — the whole backend (Cloudflare Pages advanced mode): WhatsApp webhook, chat API, dashboard API, business registry.
-- `dist/index.html` — demo page and the embedded website chat (`/chat/<id>`).
+- `dist/index.html` — demo page and the embedded website chat (`/chat/<id>`). `/us` is the US version (English, dollar prices): `/us?demo=usdental`, `/us?demo=usrealty`.
 - `dist/dashboard.html` — admin + business dashboard (`/dashboard/...`).
 - `dist/widget.js` — one-line website widget.
 - `dist/og.png` — link preview image (source: `build/og.html`).
